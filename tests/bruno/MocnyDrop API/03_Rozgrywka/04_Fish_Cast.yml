@@ -1,0 +1,38 @@
+info:
+  name: Fish Cast
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/fish.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "wedka_id": 1
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("zarzut wedki startowej zwraca rybe i rolke", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.przedmiot).to.be.an("object");
+          expect(body.reel).to.be.an("array");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
