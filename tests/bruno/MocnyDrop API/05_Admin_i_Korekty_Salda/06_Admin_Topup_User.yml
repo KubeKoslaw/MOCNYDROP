@@ -1,0 +1,39 @@
+info:
+  name: Admin Topup User
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/admin/uzytkownicy.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "akcja": "saldo",
+        "user_id": {{testUserId}},
+        "kwota": 200
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("doladowanie o 200 zwieksza saldo do 250", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.saldo).to.equal(250);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

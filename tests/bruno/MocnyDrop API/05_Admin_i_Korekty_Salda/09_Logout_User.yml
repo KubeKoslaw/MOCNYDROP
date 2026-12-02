@@ -1,0 +1,28 @@
+info:
+  name: Logout User
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/logout.php"
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("wylogowanie zwraca 200", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

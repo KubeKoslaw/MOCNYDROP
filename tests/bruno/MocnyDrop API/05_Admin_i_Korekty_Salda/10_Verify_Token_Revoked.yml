@@ -1,0 +1,28 @@
+info:
+  name: Verify Token Revoked
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/me.php"
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("po wylogowaniu stary token nie dziala (401)", function() {
+          expect(res.status).to.equal(401);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

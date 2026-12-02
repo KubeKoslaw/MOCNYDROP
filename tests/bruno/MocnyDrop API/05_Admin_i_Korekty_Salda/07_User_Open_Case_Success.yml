@@ -1,0 +1,39 @@
+info:
+  name: User Open Case Success
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/open_case.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "skrzynka_id": 1
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("otwarcie skrzynki za 150 zostawia saldo 100", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.saldo_przed).to.equal(250);
+          expect(body.saldo_po).to.equal(100);
+          expect(body.przedmiot).to.be.an("object");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
