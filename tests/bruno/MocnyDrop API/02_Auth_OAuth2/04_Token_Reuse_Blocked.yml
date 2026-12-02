@@ -1,0 +1,36 @@
+info:
+  name: Token Reuse Blocked
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/token.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "grant_type": "authorization_code",
+        "code": "{{authCode}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("zuzyty kod OAuth jest odrzucany (400 invalid_grant)", function() {
+          expect(res.status).to.equal(400);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+          expect(body.kod).to.equal("invalid_grant");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

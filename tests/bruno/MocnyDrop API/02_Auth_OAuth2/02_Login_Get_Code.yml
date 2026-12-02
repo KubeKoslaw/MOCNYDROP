@@ -1,0 +1,42 @@
+info:
+  name: Login Get OAuth Code
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/login.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "login": "{{testLogin}}",
+        "password": "{{testPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |
+        const body = res.getBody();
+        if (body && body.code) {
+          bru.setEnvVar("authCode", body.code);
+        }
+    - type: tests
+      code: |
+        test("logowanie zwraca 200 i kod OAuth", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.code).to.be.a("string").and.not.be.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

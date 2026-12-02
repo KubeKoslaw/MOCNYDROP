@@ -1,0 +1,43 @@
+info:
+  name: Token Refresh
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/token.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "grant_type": "refresh_token",
+        "refresh_token": "{{refreshToken}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |
+        const body = res.getBody();
+        if (body && body.access_token) {
+          bru.setEnvVar("accessToken", body.access_token);
+          bru.setEnvVar("refreshToken", body.refresh_token);
+        }
+    - type: tests
+      code: |
+        test("odswiezenie tokenu zwraca nowe tokeny", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.access_token).to.be.a("string").and.not.be.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

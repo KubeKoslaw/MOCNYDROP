@@ -1,0 +1,49 @@
+info:
+  name: Register User
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/register.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "login": "{{testLogin}}",
+        "email": "{{testEmail}}",
+        "password": "{{testPassword}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |
+        const suffix = Date.now().toString().slice(-6);
+        bru.setEnvVar("testLogin", "tester_" + suffix);
+        bru.setEnvVar("testEmail", "tester_" + suffix + "@example.com");
+    - type: after-response
+      code: |
+        const body = res.getBody();
+        if (body && body.user && body.user.id) {
+          bru.setEnvVar("testUserId", String(body.user.id));
+        }
+    - type: tests
+      code: |
+        test("rejestracja zwraca 201 i saldo startowe 50", function() {
+          expect(res.status).to.equal(201);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.user.rola).to.equal("user");
+          expect(body.user.saldo).to.equal(50);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
