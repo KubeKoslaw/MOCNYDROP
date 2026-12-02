@@ -1,0 +1,27 @@
+info:
+  name: Get Skrzynki
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/skrzynki.php"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("status 200 i poprawne dane", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.skrzynki).to.be.an("array");
+          expect(body.skrzynki.length).to.be.at.least(3);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

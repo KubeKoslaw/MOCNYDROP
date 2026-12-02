@@ -1,0 +1,27 @@
+info:
+  name: Get Katalog
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/katalog.php"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("status 200 i katalog przedmiotow", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.przedmioty).to.be.an("array");
+          expect(body.przedmioty.length).to.be.above(0);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,26 @@
+name: Local
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:8000
+  - name: testLogin
+    value: tester_domyslny
+  - name: testEmail
+    value: tester_domyslny@example.com
+  - name: testPassword
+    value: HasloTest123!
+  - name: testUserId
+    value: "0"
+  - name: authCode
+    value: ""
+  - name: accessToken
+    value: ""
+  - name: refreshToken
+    value: ""
+  - name: adminLogin
+    value: admin_test
+  - name: adminPassword
+    value: AdminHaslo123!
+  - name: adminCode
+    value: ""
+  - name: adminToken
+    value: ""
