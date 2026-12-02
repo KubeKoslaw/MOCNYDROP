@@ -1,0 +1,37 @@
+info:
+  name: Invalid Field Type
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/fish.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "wedka_id": "nie_liczba"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("bledny typ pola wedka_id zwraca 400 invalid_field", function() {
+          expect(res.status).to.equal(400);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+          expect(body.kod).to.equal("invalid_field");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

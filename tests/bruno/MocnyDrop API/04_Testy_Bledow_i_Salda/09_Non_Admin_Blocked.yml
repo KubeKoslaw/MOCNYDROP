@@ -1,0 +1,29 @@
+info:
+  name: Non Admin Blocked
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/admin/uzytkownicy.php"
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("zwykly gracz nie ma dostepu do panelu admina (403 admin_required)", function() {
+          expect(res.status).to.equal(403);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+          expect(body.kod).to.equal("admin_required");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

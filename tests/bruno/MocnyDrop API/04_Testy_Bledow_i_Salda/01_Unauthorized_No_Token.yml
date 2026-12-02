@@ -1,0 +1,26 @@
+info:
+  name: Unauthorized No Token
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/me.php"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("brak tokena zwraca 401 unauthorized", function() {
+          expect(res.status).to.equal(401);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+          expect(body.kod).to.equal("unauthorized");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

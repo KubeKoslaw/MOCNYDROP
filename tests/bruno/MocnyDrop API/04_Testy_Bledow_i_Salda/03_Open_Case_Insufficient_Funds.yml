@@ -1,0 +1,37 @@
+info:
+  name: Open Case Insufficient Funds (Brak Ujemnego Salda)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/open_case.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "skrzynka_id": 3
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("za drogie otwarcie skrzynki jest odrzucane i nie robi ujemnego salda", function() {
+          expect(res.status).to.equal(400);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+          expect(body.kod).to.equal("insufficient_funds");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

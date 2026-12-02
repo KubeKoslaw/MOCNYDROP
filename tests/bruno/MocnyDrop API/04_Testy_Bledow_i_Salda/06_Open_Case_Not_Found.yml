@@ -1,0 +1,37 @@
+info:
+  name: Open Case Not Found
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/open_case.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "skrzynka_id": 999999
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("nieistniejaca skrzynka zwraca 404 case_not_found", function() {
+          expect(res.status).to.equal(404);
+          const body = res.getBody();
+          expect(body.success).to.equal(false);
+          expect(body.kod).to.equal("case_not_found");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

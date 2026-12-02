@@ -1,0 +1,29 @@
+info:
+  name: Verify Balance Not Negative
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/me.php"
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("saldo po nieudanej probie nadal jest nieujemne (50)", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.saldo).to.be.at.least(0);
+          expect(body.saldo).to.equal(50);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
