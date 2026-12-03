@@ -23,7 +23,7 @@ runtime:
       code: |
         const body = res.getBody();
         if (body && body.access_token) {
-          bru.setEnvVar("adminToken", body.access_token);
+          bru.setVar("adminToken", body.access_token);
         }
     - type: tests
       code: |

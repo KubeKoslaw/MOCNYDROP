@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use MocnyDrop\Config;
 use MocnyDrop\Database;
+use MocnyDrop\Rola;
 use MocnyDrop\SeedLoader;
+use MocnyDrop\Uzytkownik;
 
 require_once dirname(__DIR__) . '/backend/bootstrap.php';
 
@@ -74,6 +76,15 @@ if ($wczytane === []) {
 
 foreach ($warnings as $warning) {
     echo '  OSTRZEŻENIE: ' . $warning . PHP_EOL;
+}
+
+// Domyślne konto admina pod testy Bruno (w migrate.php zamiast schema.sql,
+// żeby testy jednostkowe PHPUnit na openMemory() nadal startowały z pustą tabelą uzytkownicy).
+if (Uzytkownik::szukaj('admin_test', $db) === null) {
+    $admin = Uzytkownik::utworz('admin_test', 'admin_test@example.com', 'AdminHaslo123!', $db);
+    $admin->zarejestruj();
+    $db->prepare('UPDATE uzytkownicy SET rola = ? WHERE id = ?')->execute([Rola::Admin->value, $admin->id]);
+    echo 'Seed: utworzono domyślne konto admina (admin_test).' . PHP_EOL;
 }
 
 $counts = [

@@ -23,7 +23,7 @@ runtime:
       code: |
         const body = res.getBody();
         if (body && body.code) {
-          bru.setEnvVar("adminCode", body.code);
+          bru.setVar("adminCode", body.code);
         }
     - type: tests
       code: |

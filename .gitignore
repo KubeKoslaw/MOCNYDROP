@@ -7,3 +7,4 @@ database/*.db
 /vendor/
 /composer.phar
 /.phpunit.cache/
+tests/bruno/**/environments/*.yml

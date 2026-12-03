@@ -23,13 +23,13 @@ runtime:
     - type: before-request
       code: |
         const suffix = Date.now().toString().slice(-6);
-        bru.setEnvVar("testLogin", "tester_" + suffix);
-        bru.setEnvVar("testEmail", "tester_" + suffix + "@example.com");
+        bru.setVar("testLogin", "tester_" + suffix);
+        bru.setVar("testEmail", "tester_" + suffix + "@example.com");
     - type: after-response
       code: |
         const body = res.getBody();
         if (body && body.user && body.user.id) {
-          bru.setEnvVar("testUserId", String(body.user.id));
+          bru.setVar("testUserId", String(body.user.id));
         }
     - type: tests
       code: |
