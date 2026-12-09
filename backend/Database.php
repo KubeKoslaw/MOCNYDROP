@@ -124,6 +124,10 @@ final class Database
             'ekwipunek' => [
                 'zarzuty_pozostale' => 'INTEGER',
             ],
+            'oauth_tokeny' => [
+                'previous_token_hash' => 'TEXT',
+                'previous_expires_at' => 'TEXT',
+            ],
         ];
 
         foreach ($brakujace as $tabela => $kolumny) {
@@ -137,6 +141,10 @@ final class Database
                 if (!in_array($kolumna, $istniejace, true)) {
                     $pdo->exec(sprintf('ALTER TABLE %s ADD COLUMN %s %s', $tabela, $kolumna, $definicja));
                 }
+            }
+
+            if ($tabela === 'oauth_tokeny') {
+                $pdo->exec('CREATE INDEX IF NOT EXISTS idx_oauth_tokeny_previous ON oauth_tokeny (previous_token_hash)');
             }
         }
     }

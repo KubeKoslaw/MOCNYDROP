@@ -29,11 +29,13 @@ final class Token
             'SELECT 1
              FROM oauth_tokeny t
              JOIN uzytkownicy u ON u.id = t.user_id
-             WHERE t.token_hash = ?
-               AND t.expires_at >= CURRENT_TIMESTAMP
-               AND u.zablokowany = 0'
+             WHERE u.zablokowany = 0
+               AND (
+                   (t.token_hash = ? AND t.expires_at >= CURRENT_TIMESTAMP)
+                   OR (t.previous_token_hash = ? AND t.previous_expires_at >= CURRENT_TIMESTAMP)
+               )'
         );
-        $stmt->execute([$this->tokenHash]);
+        $stmt->execute([$this->tokenHash, $this->tokenHash]);
 
         return $stmt->fetchColumn() !== false;
     }
@@ -103,26 +105,27 @@ final class Token
             throw ApiException::unauthorized('Refresh token jest nieprawidłowy lub wygasł.', 'invalid_grant');
         }
 
-        $stmt = $db->prepare(
-            'SELECT id, user_id, refresh_token_hash, refresh_expires_at
-             FROM oauth_tokeny
-             WHERE refresh_token_hash = ? AND refresh_expires_at >= CURRENT_TIMESTAMP'
-        );
-        $stmt->execute([self::hashToken($refreshToken)]);
-
-        $row = $stmt->fetch();
-
-        if ($row === false) {
-            throw ApiException::unauthorized('Refresh token jest nieprawidłowy lub wygasł.', 'invalid_grant');
-        }
-
         $sekundy = max(1, Settings::getInt(Settings::KEY_OAUTH_ACCESS_SECONDS, 3600, $db));
         $token = bin2hex(random_bytes(32));
         $tokenHash = self::hashToken($token);
         $expiresAt = date('Y-m-d H:i:s', time() + $sekundy);
 
-        $upd = $db->prepare('UPDATE oauth_tokeny SET token_hash = ?, expires_at = ? WHERE id = ?');
-        $upd->execute([$tokenHash, $expiresAt, (int) $row['id']]);
+        $upd = $db->prepare(
+            "UPDATE oauth_tokeny
+             SET previous_token_hash = token_hash,
+                 previous_expires_at = MIN(expires_at, datetime('now', '+30 seconds')),
+                 token_hash = ?,
+                 expires_at = ?
+             WHERE refresh_token_hash = ? AND refresh_expires_at >= CURRENT_TIMESTAMP
+             RETURNING id, user_id, refresh_token_hash, refresh_expires_at"
+        );
+        $upd->execute([$tokenHash, $expiresAt, self::hashToken($refreshToken)]);
+
+        $row = $upd->fetch();
+
+        if ($row === false) {
+            throw ApiException::unauthorized('Refresh token jest nieprawidłowy lub wygasł.', 'invalid_grant');
+        }
 
         return new self(
             $tokenHash,
@@ -197,11 +200,14 @@ final class Token
             "SELECT u.*
              FROM oauth_tokeny t
              JOIN uzytkownicy u ON u.id = t.user_id
-             WHERE t.token_hash = ?
-               AND t.expires_at >= CURRENT_TIMESTAMP
-               AND u.zablokowany = 0"
+             WHERE u.zablokowany = 0
+               AND (
+                   (t.token_hash = ? AND t.expires_at >= CURRENT_TIMESTAMP)
+                   OR (t.previous_token_hash = ? AND t.previous_expires_at >= CURRENT_TIMESTAMP)
+               )"
         );
-        $stmt->execute([self::hashToken(trim($token))]);
+        $tokenHash = self::hashToken(trim($token));
+        $stmt->execute([$tokenHash, $tokenHash]);
 
         $row = $stmt->fetch();
 
@@ -228,9 +234,11 @@ final class Token
 
         $stmt = $db->prepare(
             'SELECT id, user_id, token_hash, refresh_token_hash, expires_at, refresh_expires_at
-             FROM oauth_tokeny WHERE token_hash = ?'
+             FROM oauth_tokeny
+             WHERE token_hash = ?
+                OR (previous_token_hash = ? AND previous_expires_at >= CURRENT_TIMESTAMP)'
         );
-        $stmt->execute([$tokenHash]);
+        $stmt->execute([$tokenHash, $tokenHash]);
 
         $row = $stmt->fetch();
 

@@ -6,6 +6,7 @@ namespace MocnyDrop\Tests;
 
 use MocnyDrop\Administrator;
 use MocnyDrop\ApiException;
+use MocnyDrop\Database;
 use MocnyDrop\OauthKod;
 use MocnyDrop\Settings;
 use MocnyDrop\Token;
@@ -135,7 +136,46 @@ final class OauthTest extends TestCase
         $this->assertNull(OauthKod::znajdz('', $this->db), 'Pusty kod zwraca null');
     }
 
-    public function testRefreshDajeNowyAccessAStaryTokenPrzestajeDzialac(): void
+    public function testPoprzedniTokenMaIndeksUzywanyPrzyUwierzytelnianiu(): void
+    {
+        $stmt = $this->db->prepare(
+            'EXPLAIN QUERY PLAN
+             SELECT u.*
+             FROM oauth_tokeny t
+             JOIN uzytkownicy u ON u.id = t.user_id
+             WHERE u.zablokowany = 0
+               AND (
+                   (t.token_hash = ? AND t.expires_at >= CURRENT_TIMESTAMP)
+                   OR (t.previous_token_hash = ? AND t.previous_expires_at >= CURRENT_TIMESTAMP)
+               )'
+        );
+        $hash = hash('sha256', 'test');
+        $stmt->execute([$hash, $hash]);
+        $plan = implode("\n", array_column($stmt->fetchAll(), 'detail'));
+
+        $this->assertStringContainsString('SEARCH t', $plan, 'Wyszukiwanie access tokena musi korzystać z indeksów');
+        $this->assertStringContainsString('idx_oauth_tokeny_previous', $plan, 'Plan musi używać indeksu poprzedniego access tokena');
+        $this->assertStringNotContainsString('SCAN t', $plan, 'Uwierzytelnianie nie może skanować całej tabeli sesji');
+    }
+
+    public function testMigracjaDodajeIndeksPoprzedniegoTokena(): void
+    {
+        $db = new \PDO('sqlite::memory:');
+        $db->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+        $db->setAttribute(\PDO::ATTR_DEFAULT_FETCH_MODE, \PDO::FETCH_ASSOC);
+        $db->exec('CREATE TABLE oauth_tokeny (id INTEGER PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE)');
+
+        $migracja = new \ReflectionMethod(Database::class, 'uzupelnijKolumny');
+        $migracja->invoke(null, $db);
+
+        $indeksy = $db->query("PRAGMA index_list('oauth_tokeny')")->fetchAll();
+        $this->assertContains('idx_oauth_tokeny_previous', array_column($indeksy, 'name'), 'Migracja musi utworzyć indeks poprzedniego access tokena');
+
+        $kolumny = $db->query('PRAGMA index_info(idx_oauth_tokeny_previous)')->fetchAll();
+        $this->assertSame(['previous_token_hash'], array_column($kolumny, 'name'), 'Indeks musi obejmować previous_token_hash');
+    }
+
+    public function testRefreshZachowujePoprzedniAccessPrzez30Sekund(): void
     {
         $konto = $this->konto();
         $user = Uzytkownik::znajdz($konto['id'], $this->db);
@@ -147,8 +187,49 @@ final class OauthTest extends TestCase
 
         $this->assertTrue($nowy->token !== $token->token, 'Refresh musi wydać NOWY access token');
         $this->assertSame(1, (int) $this->db->query('SELECT COUNT(*) FROM oauth_tokeny')->fetchColumn(), 'Odświeżenie aktualizuje wiersz, nie tworzy nowego');
-        $this->assertNull(Token::uwierzytelnij($token->token, $this->db), 'Stary access token przestaje działać');
+        $this->assertNotNull(Token::uwierzytelnij($token->token, $this->db), 'Poprzedni access token działa przez 30 sekund po odświeżeniu');
         $this->assertNotNull(Token::uwierzytelnij($nowy->token, $this->db), 'Nowy access token działa');
+        $this->assertTrue($token->weryfikuj(), 'weryfikuj() również akceptuje poprzedni access token w okresie ulgi');
+
+        $stmt = $this->db->prepare('SELECT token_hash, previous_token_hash, previous_expires_at FROM oauth_tokeny WHERE id = ?');
+        $stmt->execute([$nowy->id]);
+        $wiersz = $stmt->fetch();
+
+        $this->assertSame(hash('sha256', $nowy->token), $wiersz['token_hash'], 'W bazie jest wyłącznie hash nowego access tokena');
+        $this->assertSame(hash('sha256', $token->token), $wiersz['previous_token_hash'], 'W bazie jest wyłącznie hash poprzedniego access tokena');
+        $this->assertBetween(25.0, 30.0, (float) (strtotime($wiersz['previous_expires_at']) - time()), 'Okres ulgi wynosi maksymalnie 30 sekund');
+    }
+
+    public function testKolejneOdswiezeniaTymSamymRefreshTokenem(): void
+    {
+        $konto = $this->konto();
+        $token = Token::wystaw(Uzytkownik::znajdz($konto['id'], $this->db), $this->db);
+
+        $pierwszy = Token::odswiez($token->refreshToken, $this->db);
+        $drugi = Token::odswiez($token->refreshToken, $this->db);
+
+        $this->assertTrue($pierwszy->token !== $drugi->token, 'Każde odświeżenie wydaje nowy access token');
+        $this->assertSame($token->refreshToken, $drugi->refreshToken, 'Oba odświeżenia używają tego samego refresh tokena bez rotacji');
+        $this->assertNull(Token::uwierzytelnij($token->token, $this->db), 'Po drugim odświeżeniu zachowany jest tylko bezpośrednio poprzedni access token');
+        $this->assertNotNull(Token::uwierzytelnij($pierwszy->token, $this->db), 'Access token z pierwszego równoległego odświeżenia nadal działa');
+        $this->assertNotNull(Token::uwierzytelnij($drugi->token, $this->db), 'Access token z drugiego równoległego odświeżenia działa');
+        $this->assertSame(1, (int) $this->db->query('SELECT COUNT(*) FROM oauth_tokeny')->fetchColumn(), 'Kolejne odświeżenia nadal używają jednego wiersza sesji');
+    }
+
+    public function testPoOkresieUlgiDzialaTylkoNajnowszyAccess(): void
+    {
+        $konto = $this->konto();
+        $token = Token::wystaw(Uzytkownik::znajdz($konto['id'], $this->db), $this->db);
+        $pierwszy = Token::odswiez($token->refreshToken, $this->db);
+        $drugi = Token::odswiez($token->refreshToken, $this->db);
+
+        $this->db->prepare("UPDATE oauth_tokeny SET previous_expires_at = '2000-01-01 00:00:00' WHERE id = ?")
+            ->execute([$drugi->id]);
+
+        $this->assertNull(Token::uwierzytelnij($pierwszy->token, $this->db), 'Po okresie ulgi poprzedni access token jest odrzucany');
+        $this->assertFalse($pierwszy->weryfikuj(), 'weryfikuj() odrzuca poprzedni access token po okresie ulgi');
+        $this->assertNull(Token::zBazy($pierwszy->token, $this->db), 'Wygasły poprzedni token nie może wylogować z nowszej sesji');
+        $this->assertNotNull(Token::uwierzytelnij($drugi->token, $this->db), 'Po okresie ulgi działa wyłącznie najnowszy access token');
     }
 
     public function testRefreshNieZmieniaRefreshTokena(): void
@@ -200,10 +281,12 @@ final class OauthTest extends TestCase
     {
         $konto = $this->konto();
         $token = Token::wystaw(Uzytkownik::znajdz($konto['id'], $this->db), $this->db);
+        $nowy = Token::odswiez($token->refreshToken, $this->db);
 
         Token::zBazy($token->token, $this->db)?->uniewaznij();
 
-        $this->assertNull(Token::uwierzytelnij($token->token, $this->db), 'Po logout access token nie działa');
+        $this->assertNull(Token::uwierzytelnij($token->token, $this->db), 'Po logout poprzedni access token nie działa');
+        $this->assertNull(Token::uwierzytelnij($nowy->token, $this->db), 'Po logout najnowszy access token nie działa');
         $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) FROM oauth_tokeny')->fetchColumn(), 'Wiersz access+refresh skasowany');
         $this->assertThrows(
             ApiException::class,
@@ -220,13 +303,22 @@ final class OauthTest extends TestCase
         $admin = Administrator::zUzytkownika(Uzytkownik::znajdz($adminKonto['id'], $this->db), $this->db);
         $gracz = Uzytkownik::znajdz($konto['id'], $this->db);
 
-        Token::wystaw($gracz, $this->db);
+        $token = Token::wystaw($gracz, $this->db);
+        $nowy = Token::odswiez($token->refreshToken, $this->db);
         OauthKod::wystaw($gracz->id, $this->db);
 
         $admin->zbanuj($gracz);
 
         $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) FROM oauth_tokeny')->fetchColumn(), 'Ban usuwa sesje OAuth (access + refresh)');
         $this->assertSame(0, (int) $this->db->query('SELECT COUNT(*) FROM oauth_kody')->fetchColumn(), 'Ban usuwa kody autoryzacyjne');
+        $this->assertNull(Token::uwierzytelnij($token->token, $this->db), 'Ban unieważnia poprzedni access token');
+        $this->assertNull(Token::uwierzytelnij($nowy->token, $this->db), 'Ban unieważnia najnowszy access token');
+        $this->assertThrows(
+            ApiException::class,
+            fn (): Token => Token::odswiez($token->refreshToken, $this->db),
+            'Ban unieważnia również refresh token',
+            'invalid_grant'
+        );
     }
 
     public function testWymagajZalogowaniaDzialaPoWymianie(): void
