@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MocnyDrop\Tests;
 
+use MocnyDrop\Administrator;
 use MocnyDrop\ApiException;
 use MocnyDrop\Ekwipunek;
 use MocnyDrop\ILosujacy;
@@ -261,25 +262,53 @@ final class SkrzynkaTest extends TestCase
 
     public function testDoApiMaKsztaltKontraktu(): void
     {
-        $id = $this->prostaSkrzynka(20.0);
+        $id = Fixtures::skrzynka($this->db, 'Skrzynka z kolejnością', 20.0, true, 7);
+        Fixtures::przedmiotSkrzynki($this->db, $id, 'Anchois', 'pospolita', 50.0, null, 'anchovy.png');
 
         $api = Skrzynka::wymagaj($id, $this->db)->doApi();
 
-        foreach (['id', 'nazwa', 'opis', 'cena', 'ikona', 'aktywna', 'liczba_przedmiotow', 'przedmioty'] as $klucz) {
+        foreach (['id', 'nazwa', 'opis', 'cena', 'ikona', 'aktywna', 'kolejnosc', 'liczba_przedmiotow', 'przedmioty'] as $klucz) {
             $this->assertArrayHasKey($klucz, $api, 'Odpowiedź API musi mieć klucz: ' . $klucz);
         }
 
         $this->assertSame($id, $api['id'], 'id skrzynki w odpowiedzi');
         $this->assertFloat(20.0, (float) $api['cena'], 'cena skrzynki w odpowiedzi');
         $this->assertTrue((bool) $api['aktywna'], 'stan aktywności w odpowiedzi');
+        $this->assertSame(7, $api['kolejnosc'], 'kolejność wyświetlania dostępna dla edytora w panelu admina');
 
         $drop = $api['przedmioty'][0];
 
-        foreach (['przedmiot_id', 'nazwa', 'rzadkosc', 'kolor', 'wartosc', 'ikona', 'waga', 'szansa_procent'] as $klucz) {
+        foreach (['przedmiot_id', 'nazwa', 'rzadkosc', 'kolor', 'wartosc', 'ikona', 'waga', 'waga_niestandardowa', 'szansa_procent'] as $klucz) {
             $this->assertArrayHasKey($klucz, $drop, 'Drop w odpowiedzi API musi mieć klucz: ' . $klucz);
         }
 
         $this->assertFloat(100.0, (float) $drop['szansa_procent'], 'Przy jednym dropie szansa wynosi 100%');
+        $this->assertNull($drop['waga_niestandardowa'], 'NULL odróżnia wagę dziedziczoną od własnej');
+        $this->assertFloat(50.0, (float) $drop['waga'], 'Efektywna waga nadal pochodzi z domyślnej rzadkości');
+    }
+
+    public function testEdycjaZachowujeDziedziczenieWagiOrazPominietaPule(): void
+    {
+        $adminKonto = Fixtures::user($this->db, 'admin', 0.0, 'admin');
+        $admin = Administrator::zUzytkownika(Uzytkownik::znajdz($adminKonto['id'], $this->db), $this->db);
+        $id = Fixtures::skrzynka($this->db, 'Dziedzicząca', 20.0);
+        $przedmiotId = Fixtures::przedmiotSkrzynki($this->db, $id, 'Anchois', 'pospolita', 50.0);
+
+        $edytowana = new Skrzynka('Po edycji', 20.0, 'case.png', true, 'Nowy opis', 0, $id, $this->db);
+        $edytowana->pulaDoZapisu = [['przedmiot_id' => $przedmiotId, 'waga' => null]];
+        $admin->edytujSkrzynke($edytowana);
+
+        $stmt = $this->db->prepare('SELECT waga FROM skrzynka_przedmioty WHERE skrzynka_id = ? AND przedmiot_id = ?');
+        $stmt->execute([$id, $przedmiotId]);
+        $this->assertNull($stmt->fetchColumn(), 'Zapis null z edytora nie utrwala efektywnej wagi jako własnej');
+
+        $bezZmianPuli = new Skrzynka('Po drugiej edycji', 20.0, 'case.png', true, 'Inny opis', 0, $id, $this->db);
+        $admin->edytujSkrzynke($bezZmianPuli);
+
+        $api = Skrzynka::wymagaj($id, $this->db)->doApi();
+        $this->assertNull($api['przedmioty'][0]['waga_niestandardowa'], 'Pominięcie puli podczas edycji zachowuje dziedziczenie');
+        $this->assertFloat(50.0, (float) $api['przedmioty'][0]['waga'], 'Podgląd nadal zwraca efektywną wagę');
+        $this->assertSame('Po drugiej edycji', $api['nazwa'], 'Edycja metadanych bez puli nadal się wykonuje');
     }
 
     public function testRtpSkrzynekLiczySieOsobno(): void

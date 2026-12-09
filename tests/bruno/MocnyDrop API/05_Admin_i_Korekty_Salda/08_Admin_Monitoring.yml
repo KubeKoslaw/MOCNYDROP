@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/api/admin/monitoring.php"
+  url: "{{baseUrl}}/api/admin/monitoring.php?okno=10&limit_logu=25"
   headers:
     - name: Authorization
       value: "Bearer {{adminToken}}"
@@ -19,7 +19,11 @@ runtime:
           const body = res.getBody();
           expect(body.success).to.equal(true);
           expect(body.statystyki).to.be.an("object");
+          expect(body.okno.rozmiar).to.equal(10);
+          expect(body.statystyki.okno.rozmiar).to.equal(10);
+          expect(body.progi_alertow.okno_zdarzen).to.equal(10);
           expect(body.dziennik_audytowy).to.be.an("array");
+          expect(body.dziennik_audytowy.length).to.be.at.most(25);
         });
 
 settings:

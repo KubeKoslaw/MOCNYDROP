@@ -1,0 +1,57 @@
+info:
+  name: Admin Case Create
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/admin/skrzynki.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "akcja": "utworz",
+        "nazwa": "Skrzynka panelu Bruno",
+        "cena": 25.5,
+        "ikona": "case.png",
+        "opis": "Test edytora panelu",
+        "aktywna": true,
+        "kolejnosc": 7,
+        "przedmioty": [
+          {"przedmiot_id": 1, "waga": 2.5},
+          {"przedmiot_id": 2, "waga": null}
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |
+        if (res.getBody()?.skrzynka?.id) {
+          bru.setVar("adminCaseId", res.getBody().skrzynka.id);
+        }
+    - type: tests
+      code: |
+        test("tworzenie zwraca kolejnosc i zapisana pule wag", function() {
+          expect(res.status).to.equal(201);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.skrzynka.kolejnosc).to.equal(7);
+          expect(body.skrzynka.przedmioty).to.have.length(2);
+          expect(body.skrzynka.przedmioty[0].waga).to.equal(2.5);
+          expect(body.skrzynka.przedmioty[0].waga_niestandardowa).to.equal(2.5);
+          expect(body.skrzynka.przedmioty[1].waga_niestandardowa).to.equal(null);
+          expect(body.skrzynka.przedmioty[1].waga).to.equal(50);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

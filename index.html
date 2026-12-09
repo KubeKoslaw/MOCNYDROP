@@ -11,6 +11,7 @@
 
   <script type="module" src="public/assets/js/fishing/index.js"></script>
   <script type="module" src="public/assets/js/main.js"></script>
+  <script type="module" src="public/assets/js/admin.js"></script>
 </head>
 <body>
 
@@ -33,6 +34,7 @@
         <li><button class="nav-item-btn active" data-target-mode="fish"> Łowisko</button></li>
         <li><button class="nav-item-btn" data-target-mode="cases"> Skrzynki</button></li>
         <li><button class="nav-item-btn" data-target-mode="history"> Historia</button></li>
+        <li id="nav-admin-item" hidden><button class="nav-item-btn" data-target-mode="admin"> Panel administratora</button></li>
       </ul>
     </nav>
 
@@ -120,6 +122,248 @@
             </tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section id="arena-admin" class="mode-arena-section admin-section" aria-labelledby="admin-title" hidden>
+      <div class="arena-title-bar">
+        <div>
+          <h3 id="admin-title">Panel administratora</h3>
+          <p class="arena-meta">Zarządzanie kontami, skrzynkami i monitoringiem platformy.</p>
+        </div>
+      </div>
+
+      <div class="admin-tabs" role="tablist" aria-label="Obszary panelu administratora">
+        <button id="admin-tab-users" class="admin-tab" type="button" role="tab" aria-selected="true" tabindex="0" data-admin-tab="users">Użytkownicy</button>
+        <button id="admin-tab-cases" class="admin-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-admin-tab="cases">Skrzynki</button>
+        <button id="admin-tab-monitoring" class="admin-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-admin-tab="monitoring">Monitoring</button>
+      </div>
+
+      <div id="admin-panel-users" class="admin-tabpanel" role="tabpanel" aria-labelledby="admin-tab-users" data-admin-panel="users">
+        <div class="admin-panel-heading">
+          <div>
+            <h4>Użytkownicy</h4>
+            <p class="hint">Wyszukaj konto po loginie, adresie e-mail lub identyfikatorze.</p>
+          </div>
+        </div>
+        <search>
+          <form id="admin-user-search" class="admin-filter-form" action="api/admin/uzytkownicy.php" method="get" aria-labelledby="admin-user-search-title">
+            <h5 id="admin-user-search-title" class="visually-hidden">Wyszukiwanie użytkowników</h5>
+            <div class="admin-field admin-field-grow">
+              <label for="admin-user-query">Login, e-mail lub ID</label>
+              <input id="admin-user-query" name="q" type="search" maxlength="200" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+            </div>
+            <div class="admin-field">
+              <label for="admin-user-limit">Maksymalna liczba wyników</label>
+              <select id="admin-user-limit" name="limit">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit" name="szukaj">Szukaj</button>
+          </form>
+        </search>
+        <p id="admin-users-status" class="admin-status" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-users-caption">
+          <table class="admin-table">
+            <caption id="admin-users-caption">Konta użytkowników i operacje administracyjne</caption>
+            <thead>
+              <tr>
+                <th scope="col">Użytkownik</th>
+                <th scope="col">Konto</th>
+                <th scope="col">Saldo</th>
+                <th scope="col">Aktywność</th>
+                <th scope="col">RTP</th>
+                <th scope="col">Działania</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody">
+              <tr><td colspan="6" class="admin-empty">Wyszukaj użytkowników, aby zobaczyć wyniki.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-panel-cases" class="admin-tabpanel" role="tabpanel" aria-labelledby="admin-tab-cases" data-admin-panel="cases" hidden>
+        <div class="admin-panel-heading">
+          <div>
+            <h4>Skrzynki i pule przedmiotów</h4>
+            <p class="hint">Wagi określają względne szanse wylosowania przedmiotów.</p>
+          </div>
+          <button id="admin-case-new" class="btn btn-secondary" type="button">Nowa skrzynka</button>
+        </div>
+
+        <form id="admin-case-form" class="admin-case-form" action="api/admin/skrzynki.php" method="post" aria-labelledby="admin-case-form-title">
+          <h5 id="admin-case-form-title">Nowa skrzynka</h5>
+          <input id="admin-case-id" name="skrzynka_id" type="hidden" value="">
+          <fieldset>
+            <legend>Informacje o skrzynce</legend>
+            <div class="admin-form-grid">
+              <div class="admin-field">
+                <label for="admin-case-name">Nazwa <span aria-hidden="true">*</span></label>
+                <input id="admin-case-name" name="nazwa" type="text" maxlength="100" required>
+              </div>
+              <div class="admin-field">
+                <label for="admin-case-price">Cena w monetach <span aria-hidden="true">*</span></label>
+                <input id="admin-case-price" name="cena" type="number" min="0" step="0.01" value="0" required inputmode="decimal">
+              </div>
+              <div class="admin-field">
+                <label for="admin-case-order">Kolejność wyświetlania <span aria-hidden="true">*</span></label>
+                <input id="admin-case-order" name="kolejnosc" type="number" min="0" step="1" value="0" required inputmode="numeric">
+              </div>
+              <div class="admin-field">
+                <label for="admin-case-icon">Nazwa pliku ikony</label>
+                <input id="admin-case-icon" name="ikona" type="text" maxlength="255" aria-describedby="admin-case-icon-hint" autocorrect="off" autocapitalize="none" spellcheck="false">
+                <span id="admin-case-icon-hint" class="hint">Na przykład: chest.png</span>
+              </div>
+              <div class="admin-field admin-field-full">
+                <label for="admin-case-description">Opis</label>
+                <textarea id="admin-case-description" name="opis" rows="3" maxlength="500"></textarea>
+              </div>
+              <div class="admin-checkbox admin-field-full">
+                <input id="admin-case-active" name="aktywna" type="checkbox" checked>
+                <label for="admin-case-active">Skrzynka jest aktywna i dostępna dla graczy</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Pula przedmiotów</legend>
+            <p id="admin-pool-hint" class="hint">Dodaj co najmniej jeden przedmiot. Pusta waga oznacza wagę domyślną rzadkości.</p>
+            <div class="admin-pool-add">
+              <div class="admin-field admin-field-grow">
+                <label for="admin-case-item">Przedmiot z katalogu</label>
+                <select id="admin-case-item" name="przedmiot_id" aria-describedby="admin-pool-hint"></select>
+              </div>
+              <div class="admin-field">
+                <label for="admin-case-weight">Waga</label>
+                <input id="admin-case-weight" name="waga" type="number" min="0.000001" step="any" inputmode="decimal" aria-describedby="admin-pool-hint">
+              </div>
+              <button id="admin-case-add-item" class="btn btn-secondary" type="button" name="dodaj_przedmiot">Dodaj do puli</button>
+            </div>
+            <ul id="admin-case-pool" class="admin-pool-list" aria-label="Przedmioty w puli"></ul>
+            <p id="admin-case-pool-empty" class="admin-empty">Pula jest pusta.</p>
+          </fieldset>
+          <div class="admin-form-actions">
+            <button id="admin-case-save" class="btn btn-primary" type="submit" name="zapisz">Utwórz skrzynkę</button>
+            <button id="admin-case-cancel" class="btn btn-ghost" type="button" hidden>Anuluj edycję</button>
+          </div>
+        </form>
+
+        <p id="admin-cases-status" class="admin-status" role="status" aria-live="polite"></p>
+        <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-cases-caption">
+          <table class="admin-table">
+            <caption id="admin-cases-caption">Wszystkie skrzynki, także wyłączone</caption>
+            <thead>
+              <tr>
+                <th scope="col">Skrzynka</th>
+                <th scope="col">Cena i kolejność</th>
+                <th scope="col">Stan</th>
+                <th scope="col">Pula</th>
+                <th scope="col">Działania</th>
+              </tr>
+            </thead>
+            <tbody id="admin-cases-tbody">
+              <tr><td colspan="5" class="admin-empty">Otwórz zakładkę, aby wczytać skrzynki.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-panel-monitoring" class="admin-tabpanel" role="tabpanel" aria-labelledby="admin-tab-monitoring" data-admin-panel="monitoring" hidden>
+        <div class="admin-panel-heading">
+          <div>
+            <h4>Monitoring i raporty</h4>
+            <p class="hint">Statystyki i alerty korzystają ze wspólnego okna zdarzeń. Dziennik audytowy ma osobny limit.</p>
+          </div>
+        </div>
+        <form id="admin-monitoring-form" class="admin-filter-form" action="api/admin/monitoring.php" method="get" aria-labelledby="admin-monitoring-filter-title">
+          <h5 id="admin-monitoring-filter-title" class="visually-hidden">Zakres monitoringu</h5>
+          <div class="admin-field">
+            <label for="admin-monitor-window">Okno całego monitoringu</label>
+            <input id="admin-monitor-window" name="okno" type="number" min="1" max="5000" step="1" value="500" required inputmode="numeric">
+          </div>
+          <div class="admin-field">
+            <label for="admin-monitor-limit">Liczba wpisów dziennika</label>
+            <select id="admin-monitor-limit" name="limit_logu">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="200">200</option>
+              <option value="500">500</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit" name="odswiez">Odśwież monitoring</button>
+          <div class="admin-export-actions" role="group" aria-label="Pobieranie raportu">
+            <button id="admin-export-csv" class="btn btn-secondary" type="button" data-format="csv">Pobierz CSV</button>
+            <button id="admin-export-json" class="btn btn-secondary" type="button" data-format="json">Pobierz JSON</button>
+          </div>
+        </form>
+        <p id="admin-monitoring-window-label" class="admin-window-label">Statystyki, wygrane i wszystkie alerty: ostatnie 500 zdarzeń. Dziennik audytowy: niezależny limit 50 najnowszych wpisów.</p>
+        <p id="admin-monitoring-status" class="admin-status" role="status" aria-live="polite"></p>
+
+        <dl id="admin-stats-cards" class="admin-stats-cards" aria-label="Statystyki ostatniego okna zdarzeń"></dl>
+
+        <section class="admin-subsection" aria-labelledby="admin-alerts-title">
+          <h5 id="admin-alerts-title">Alerty</h5>
+          <p id="admin-alerts-scope" class="hint"></p>
+          <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-alerts-caption">
+            <table class="admin-table">
+              <caption id="admin-alerts-caption">Wykryte serie i wysokie RTP</caption>
+              <thead><tr><th scope="col">Gracz</th><th scope="col">Typ</th><th scope="col">Wartość</th><th scope="col">Szczegóły</th></tr></thead>
+              <tbody id="admin-alerts-tbody"><tr><td colspan="4" class="admin-empty">Brak danych monitoringu.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="admin-monitoring-grid">
+          <section class="admin-subsection" aria-labelledby="admin-types-title">
+            <h5 id="admin-types-title">Wyniki według trybu — ostatnie 500 zdarzeń</h5>
+            <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-types-caption">
+              <table class="admin-table">
+                <caption id="admin-types-caption" class="visually-hidden">Statystyki losowań według trybu</caption>
+                <thead><tr><th scope="col">Tryb</th><th scope="col">Losowania</th><th scope="col">Koszt</th><th scope="col">Wypłaty</th><th scope="col">RTP</th></tr></thead>
+                <tbody id="admin-types-tbody"><tr><td colspan="5" class="admin-empty">Brak danych.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="admin-subsection" aria-labelledby="admin-rarities-title">
+            <h5 id="admin-rarities-title">Rzadkości wygranych — ostatnie 500 zdarzeń</h5>
+            <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-rarities-caption">
+              <table class="admin-table">
+                <caption id="admin-rarities-caption" class="visually-hidden">Liczba udanych losowań według rzadkości</caption>
+                <thead><tr><th scope="col">Rzadkość</th><th scope="col">Liczba</th></tr></thead>
+                <tbody id="admin-rarities-tbody"><tr><td colspan="2" class="admin-empty">Brak danych.</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="admin-subsection" aria-labelledby="admin-wins-title">
+          <h5 id="admin-wins-title">Największe wygrane — ostatnie 500 zdarzeń</h5>
+          <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-wins-caption">
+            <table class="admin-table">
+              <caption id="admin-wins-caption" class="visually-hidden">Dziesięć największych wygranych</caption>
+              <thead><tr><th scope="col">Data i gracz</th><th scope="col">Przedmiot</th><th scope="col">Rzadkość</th><th scope="col">Wartość</th></tr></thead>
+              <tbody id="admin-wins-tbody"><tr><td colspan="4" class="admin-empty">Brak danych.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="admin-subsection" aria-labelledby="admin-audit-title">
+          <h5 id="admin-audit-title">Dziennik audytowy</h5>
+          <p id="admin-audit-scope" class="hint"></p>
+          <div class="admin-table-wrapper" tabindex="0" role="region" aria-labelledby="admin-audit-caption">
+            <table class="admin-table">
+              <caption id="admin-audit-caption" class="visually-hidden">Ostatnie działania administracyjne</caption>
+              <thead><tr><th scope="col">Czas</th><th scope="col">Administrator</th><th scope="col">Akcja</th><th scope="col">Szczegóły</th></tr></thead>
+              <tbody id="admin-audit-tbody"><tr><td colspan="4" class="admin-empty">Brak danych.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </section>
 

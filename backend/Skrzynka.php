@@ -139,6 +139,7 @@ final class Skrzynka implements ILosujacy
                     z.waga_domyslna AS waga_domyslna,
                     z.kolor         AS kolor,
                     z.kolejnosc     AS rzadkosc_kolejnosc,
+                    sp.waga         AS waga_niestandardowa,
                     COALESCE(sp.waga, z.waga_domyslna) AS waga
              FROM skrzynka_przedmioty sp
              JOIN przedmioty p ON p.id = sp.przedmiot_id
@@ -167,6 +168,7 @@ final class Skrzynka implements ILosujacy
                 'ikona_url' => Config::iconUrl($ikona),
                 'ikona_istnieje' => Config::iconExists($ikona),
                 'opis' => (string) $row['opis'],
+                'waga_niestandardowa' => $row['waga_niestandardowa'] === null ? null : (float) $row['waga_niestandardowa'],
                 'waga' => (float) $row['waga'],
             ];
         }
@@ -368,6 +370,7 @@ final class Skrzynka implements ILosujacy
             'cena' => $this->cena,
             'ikona' => Config::iconUrl($this->ikona),
             'aktywna' => $this->aktywna,
+            'kolejnosc' => $this->kolejnosc,
             'liczba_przedmiotow' => count($pula),
             'przedmioty' => array_map(static fn (array $item): array => [
                 'przedmiot_id' => $item['przedmiot_id'],
@@ -378,6 +381,7 @@ final class Skrzynka implements ILosujacy
                 'wartosc' => $item['wartosc'],
                 'ikona' => $item['ikona_url'],
                 'waga' => $item['waga'],
+                'waga_niestandardowa' => $item['waga_niestandardowa'],
                 'szansa_procent' => $item['szansa_procent'],
             ], $pula),
         ];
