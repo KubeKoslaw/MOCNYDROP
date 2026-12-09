@@ -1,0 +1,30 @@
+info:
+  name: Admin Report CSV
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/admin/raport.php?format=csv"
+  headers:
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("raport CSV jest plikiem do pobrania z naglowkiem i suma", function() {
+          expect(res.status).to.equal(200);
+          expect(res.headers["content-disposition"]).to.include("attachment");
+          const body = res.getBody();
+          expect(body).to.include("id,czas,typ,login,koszt");
+          expect(body).to.include("SUMA");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

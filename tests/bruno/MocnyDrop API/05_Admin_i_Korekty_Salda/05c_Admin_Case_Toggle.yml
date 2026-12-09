@@ -1,0 +1,40 @@
+info:
+  name: Admin Case Toggle
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/admin/skrzynki.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "akcja": "przelacz",
+        "skrzynka_id": {{adminCaseId}}
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("przelaczenie wylacza skrzynke bez zmiany metadanych", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.skrzynka.aktywna).to.equal(false);
+          expect(body.skrzynka.kolejnosc).to.equal(9);
+          expect(body.skrzynka.cena).to.equal(33.33);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

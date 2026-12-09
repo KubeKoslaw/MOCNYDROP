@@ -208,6 +208,10 @@ class ApiClient {
     return this.request(endpoint, options, true);
   }
 
+  async download(endpoint) {
+    return this.request(endpoint, { responseType: 'blob' }, true);
+  }
+
   async request(endpoint, options, allowRefresh) {
     const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
     if (options.auth !== false) {
@@ -230,6 +234,12 @@ class ApiClient {
     }
 
     let data;
+    if (options.responseType === 'blob' && response.ok) {
+      const disposition = response.headers.get('Content-Disposition') || '';
+      const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1] || null;
+      return { blob: await response.blob(), filename };
+    }
+
     try {
       data = await response.json();
     } catch {
@@ -580,6 +590,8 @@ class MocnyDropApp {
       if (authBox) authBox.style.display = 'none';
       this.renderFreeCase();
     }
+
+    this.adminPanel?.setSession(this.user);
   }
 
   async login(login, password) {
@@ -665,6 +677,10 @@ class MocnyDropApp {
   setSaldo(value) {
     this.saldo = Number(value ?? 0);
     this.renderSessionState();
+  }
+
+  notify(message, type = 'info') {
+    showToast(message, type);
   }
 
   async refreshPlayerData() {
@@ -775,6 +791,9 @@ class MocnyDropApp {
   }
 
   switchMode(modeId) {
+    const isAdmin = String(this.user?.rola || '').toLowerCase() === 'admin';
+    if (modeId === 'admin' && !isAdmin) modeId = 'fish';
+
     this.currentMode = modeId;
 
     document.querySelectorAll('[data-target-mode]').forEach(btn => {
@@ -785,6 +804,7 @@ class MocnyDropApp {
       sec.style.display = sec.id === `arena-${modeId}` ? 'block' : 'none';
     });
 
+    this.adminPanel?.setMode(modeId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 

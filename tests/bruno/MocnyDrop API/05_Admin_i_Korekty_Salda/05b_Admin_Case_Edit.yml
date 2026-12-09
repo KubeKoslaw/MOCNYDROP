@@ -1,0 +1,51 @@
+info:
+  name: Admin Case Edit
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/admin/skrzynki.php"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: "Bearer {{adminToken}}"
+  body:
+    type: json
+    data: |-
+      {
+        "akcja": "edycja",
+        "skrzynka_id": {{adminCaseId}},
+        "nazwa": "Skrzynka panelu Bruno edytowana",
+        "cena": 33.33,
+        "ikona": "case.png",
+        "opis": "Zaktualizowany opis",
+        "aktywna": true,
+        "kolejnosc": 9,
+        "przedmioty": [
+          {"przedmiot_id": 1, "waga": 4}
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("edycja zapisuje metadane i zastepuje pule", function() {
+          expect(res.status).to.equal(200);
+          const body = res.getBody();
+          expect(body.success).to.equal(true);
+          expect(body.skrzynka.cena).to.equal(33.33);
+          expect(body.skrzynka.kolejnosc).to.equal(9);
+          expect(body.skrzynka.opis).to.equal("Zaktualizowany opis");
+          expect(body.skrzynka.przedmioty).to.have.length(1);
+          expect(body.skrzynka.przedmioty[0].waga).to.equal(4);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -17,6 +17,9 @@ runtime:
           expect(body.success).to.equal(true);
           expect(body.skrzynki).to.be.an("array");
           expect(body.skrzynki.length).to.be.at.least(3);
+          body.skrzynki.forEach(function(skrzynka) {
+            expect(skrzynka).to.have.property("kolejnosc").that.is.a("number");
+          });
         });
 
 settings:
