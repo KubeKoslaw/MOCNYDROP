@@ -63,14 +63,17 @@ CREATE TABLE IF NOT EXISTS oauth_tokeny (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id             INTEGER NOT NULL,
     token_hash          TEXT    NOT NULL UNIQUE,
+    previous_token_hash TEXT,
     refresh_token_hash  TEXT    NOT NULL UNIQUE,
     expires_at          TEXT    NOT NULL,
+    previous_expires_at TEXT,
     refresh_expires_at  TEXT    NOT NULL,
     created_at          TEXT    NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES uzytkownicy (id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_oauth_tokeny_user ON oauth_tokeny (user_id);
+CREATE INDEX IF NOT EXISTS idx_oauth_tokeny_previous ON oauth_tokeny (previous_token_hash);
 
 CREATE TABLE IF NOT EXISTS przedmioty (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
