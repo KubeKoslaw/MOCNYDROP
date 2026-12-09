@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="Kimi Work" modified="2026-11-30T17:06:29+00:00" agent="Kimi" version="24.7.17" type="device">
+<mxfile host="Kimi Work" modified="2026-12-09T17:30:00+00:00" agent="Kimi" version="24.7.17" type="device">
   <diagram id="mocnydrop-class-diagram" name="Diagram klas">
     <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2963" pageHeight="2247" math="0" shadow="0" background="#F8FAFC">
       <root>
@@ -663,70 +663,73 @@
           <mxGeometry x="0.00" y="111.83" width="291.99" height="12.77" as="geometry" />
         </mxCell>
         <mxCell id="class-Losowanie" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;&lt;b&gt;Losowanie&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF;strokeColor=#475569;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-operations">
-          <mxGeometry x="517.04" y="31.57" width="294.30" height="308.87" as="geometry" />
+          <mxGeometry x="517.04" y="31.57" width="294.30" height="321.66" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-0" value="+id: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-0" value="+OKNO_MONITORINGU: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="42.00" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-1" value="+uzytkownikId: int {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-1" value="+id: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="54.79" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-2" value="+typ: TypLosowania" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="67.59" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-2" value="+uzytkownikId: int {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="67.58" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-3" value="+wynik: ?Przedmiot" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-3" value="+typ: TypLosowania" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="80.38" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-4" value="+czas: string" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-4" value="+wynik: ?Przedmiot" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="93.17" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-5" value="+koszt: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="105.97" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-5" value="+czas: string" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="105.96" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-6" value="+wygranaWartosc: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-6" value="+koszt: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="118.76" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-7" value="+wagaWylosowana: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-7" value="+wygranaWartosc: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="131.55" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-8" value="+sumaWag: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="144.35" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-8" value="+wagaWylosowana: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="144.34" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-9" value="+wedkaId: int {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-9" value="+sumaWag: float {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="157.14" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-10" value="+skrzynkaId: int {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-10" value="+wedkaId: int {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="169.93" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-11" value="+udane: bool {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="182.73" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-11" value="+skrzynkaId: int {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="182.72" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-12" value="" style="line;strokeColor=#64748B;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacing=0;rotatable=0;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="195.52" width="294.30" height="6.00" as="geometry" />
+        <mxCell id="class-Losowanie-member-12" value="+udane: bool {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="195.52" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-13" value="+zapisz(): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="201.52" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-13" value="" style="line;strokeColor=#64748B;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacing=0;rotatable=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="208.31" width="294.30" height="6.00" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-14" value="+wyliczRTP(): float" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-14" value="+zapisz(): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="214.31" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-15" value="+rtpDlaTypu(typ: TypLosowania, pdo: ?PDO): float" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="227.11" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-15" value="+wyliczRTP(): float" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="227.10" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-16" value="+historia(userId: int, limit: int, pdo: ?PDO): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-16" value="+rtpDlaTypu(typ: TypLosowania, pdo: ?PDO): float" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="239.90" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-17" value="+rozbicieRzadkosci(userId: int, pdo: ?PDO): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-17" value="+historia(userId: int, limit: int, pdo: ?PDO): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="252.69" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-18" value="+statystyki(pdo: ?PDO): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
-          <mxGeometry x="0.00" y="265.49" width="294.30" height="12.79" as="geometry" />
+        <mxCell id="class-Losowanie-member-18" value="+rozbicieRzadkosci(userId: int, pdo: ?PDO): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="265.48" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-19" value="+podejrzaneSerie(pdo: ?PDO, okno: int): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-19" value="+statystyki(pdo: ?PDO, okno: ?int): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="278.28" width="294.30" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Losowanie-member-20" value="+rtpGracza(userId: int, pdo: ?PDO): float" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
+        <mxCell id="class-Losowanie-member-20" value="+podejrzaneSerie(pdo: ?PDO, okno: int): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
           <mxGeometry x="0.00" y="291.07" width="294.30" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Losowanie-member-21" value="+rtpGracza(userId: int, pdo: ?PDO): float" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Losowanie">
+          <mxGeometry x="0.00" y="303.86" width="294.30" height="12.79" as="geometry" />
         </mxCell>
         <mxCell id="class-TypLosowania" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«enumeration»&lt;/span&gt;&lt;br&gt;&lt;b&gt;TypLosowania&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#FDE68A;swimlaneFillColor=#FFFFFF;strokeColor=#A16207;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-operations">
           <mxGeometry x="1003.12" y="137.39" width="225.83" height="97.22" as="geometry" />
@@ -876,34 +879,40 @@
           <mxGeometry x="0.00" y="214.25" width="311.26" height="12.79" as="geometry" />
         </mxCell>
         <mxCell id="class-Json" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;&lt;b&gt;Json&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF;strokeColor=#475569;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-infrastructure">
-          <mxGeometry x="16.00" y="144.99" width="343.47" height="168.02" as="geometry" />
+          <mxGeometry x="16.00" y="144.99" width="343.47" height="180.90" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-0" value="+respond(payload: array, status: int): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="42.00" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-0" value="-MAX_BODY_BYTES: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="42.00" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-1" value="+success(data: array, status: int): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="55.45" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-1" value="" style="line;strokeColor=#64748B;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacing=0;rotatable=0;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="54.79" width="343.47" height="6.00" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-2" value="+fail(message: string, kod: string, status: int): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="68.89" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-2" value="+respond(payload: array, status: int): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="60.79" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-3" value="+failWith(e: ApiException): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="82.34" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-3" value="+success(data: array, status: int): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="73.58" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-4" value="+readBody(): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="95.78" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-4" value="+fail(message: string, kod: string, status: int): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="86.37" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-5" value="+stringField(body: array, key: string, default: string): string" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="109.23" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-5" value="+failWith(e: ApiException): never" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="99.16" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-6" value="+intField(body: array, key: string): int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="122.68" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-6" value="+readBody(): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="111.95" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-7" value="+enableCors(): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="136.12" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-7" value="+stringField(body: array, key: string, default: string): string" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="124.74" width="343.47" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-Json-member-8" value="+requireMethod(methods: string...): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
-          <mxGeometry x="0.00" y="149.57" width="343.47" height="13.45" as="geometry" />
+        <mxCell id="class-Json-member-8" value="+intField(body: array, key: string): int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="137.53" width="343.47" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Json-member-9" value="+enableCors(): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="150.32" width="343.47" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-Json-member-10" value="+requireMethod(methods: string...): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-Json">
+          <mxGeometry x="0.00" y="163.11" width="343.47" height="12.79" as="geometry" />
         </mxCell>
         <mxCell id="class-SeedLoader" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;&lt;b&gt;SeedLoader&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF;strokeColor=#475569;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-infrastructure">
           <mxGeometry x="38.91" y="31.81" width="297.64" height="78.38" as="geometry" />
@@ -918,7 +927,7 @@
           <mxGeometry x="0.00" y="60.69" width="297.64" height="12.69" as="geometry" />
         </mxCell>
         <mxCell id="class-ApiException" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;&lt;b&gt;ApiException&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF;strokeColor=#475569;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-infrastructure">
-          <mxGeometry x="434.51" y="259.79" width="358.05" height="206.43" as="geometry" />
+          <mxGeometry x="434.51" y="259.79" width="358.05" height="219.22" as="geometry" />
         </mxCell>
         <mxCell id="class-ApiException-member-0" value="-kod: string {readonly}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-ApiException">
           <mxGeometry x="0.00" y="42.00" width="358.05" height="12.79" as="geometry" />
@@ -953,11 +962,14 @@
         <mxCell id="class-ApiException-member-10" value="+conflict(message: string, kod: string): ApiException" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-ApiException">
           <mxGeometry x="0.00" y="163.07" width="358.05" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-ApiException-member-11" value="+notImplemented(message: string, kod: string): ApiException" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-ApiException">
+        <mxCell id="class-ApiException-member-11" value="+payloadTooLarge(message: string): ApiException" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-ApiException">
           <mxGeometry x="0.00" y="175.86" width="358.05" height="12.79" as="geometry" />
         </mxCell>
-        <mxCell id="class-ApiException-member-12" value="+money(amount: float): string" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-ApiException">
-          <mxGeometry x="0.00" y="188.64" width="358.05" height="12.79" as="geometry" />
+        <mxCell id="class-ApiException-member-12" value="+notImplemented(message: string, kod: string): ApiException" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-ApiException">
+          <mxGeometry x="0.00" y="188.65" width="358.05" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-ApiException-member-13" value="+money(amount: float): string" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-ApiException">
+          <mxGeometry x="0.00" y="201.44" width="358.05" height="12.79" as="geometry" />
         </mxCell>
         <mxCell id="class-RuntimeException" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«PHP»&lt;/span&gt;&lt;br&gt;&lt;b&gt;RuntimeException&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF;strokeColor=#475569;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-infrastructure">
           <mxGeometry x="905.89" y="336.61" width="130.77" height="52.77" as="geometry" />
@@ -1240,6 +1252,9 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="edge-47" value="tworzy przedmioty wędek" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1;fontColor=#475569;fontFamily=DejaVu Sans;fontSize=10;labelBackgroundColor=#F8FAFC;jumpStyle=arc;startArrow=none;endArrow=open;endFill=0;endSize=11;dashed=1;dashPattern=4 4;" edge="1" parent="1" source="class-SeedLoader" target="class-Wedka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-48" value="ogranicza próby logowania" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1;fontColor=#475569;fontFamily=DejaVu Sans;fontSize=10;labelBackgroundColor=#F8FAFC;jumpStyle=arc;startArrow=none;endArrow=open;endFill=0;endSize=11;dashed=1;dashPattern=4 4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-Token" target="class-LimitLogowania">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
