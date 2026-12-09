@@ -385,6 +385,7 @@ class MocnyDropApp {
   loginErrorMessage(raw) {
     const known = {
       invalid_credentials: 'Nieprawidłowy login lub hasło.',
+      login_rate_limited: 'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie później.',
       account_blocked: 'Konto jest zablokowane.',
       unauthorized: 'Nieprawidłowy login lub hasło.',
       access_denied: 'Autoryzacja została odrzucona.',
