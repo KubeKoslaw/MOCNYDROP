@@ -27,6 +27,17 @@ CREATE TABLE IF NOT EXISTS uzytkownicy (
     created_at      TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS proby_logowania (
+    id                      INTEGER PRIMARY KEY AUTOINCREMENT,
+    login_znormalizowany    TEXT    NOT NULL,
+    ip                      TEXT    NOT NULL,
+    created_at              TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_proby_logowania_para_czas
+    ON proby_logowania (login_znormalizowany, ip, created_at);
+CREATE INDEX IF NOT EXISTS idx_proby_logowania_czas ON proby_logowania (created_at);
+
 CREATE TABLE IF NOT EXISTS portfele (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id         INTEGER NOT NULL UNIQUE,

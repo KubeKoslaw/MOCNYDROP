@@ -157,16 +157,30 @@ final class Token
     public static function autoryzuj(string $loginLubEmail, string $haslo, ?PDO $pdo = null): OauthKod
     {
         $db = $pdo ?? Database::connection();
+        $limit = new LimitLogowania($db);
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+
+        if ($limit->czyPrzekroczony($loginLubEmail, $ip)) {
+            throw new ApiException(
+                'Zbyt wiele nieudanych prób logowania. Spróbuj ponownie później.',
+                'login_rate_limited',
+                429
+            );
+        }
 
         $uzytkownik = Uzytkownik::szukaj($loginLubEmail, $db);
 
         if ($uzytkownik === null || !$uzytkownik->sprawdzHaslo($haslo)) {
+            $limit->zarejestrujPorazke($loginLubEmail, $ip);
+
             throw ApiException::unauthorized('Nieprawidłowy login lub hasło.', 'invalid_credentials');
         }
 
         if ($uzytkownik->czyZablokowany()) {
             throw ApiException::forbidden('Konto jest zablokowane.', 'account_blocked');
         }
+
+        $limit->wyczysc($loginLubEmail, $ip);
 
         return OauthKod::wystaw($uzytkownik->id, $db);
     }
