@@ -58,6 +58,11 @@ final class ApiException extends RuntimeException
         return new self($message, $kod, 409);
     }
 
+    public static function payloadTooLarge(string $message): self
+    {
+        return new self($message, 'payload_too_large', 413);
+    }
+
     public static function notImplemented(string $message, string $kod = 'not_implemented'): self
     {
         return new self($message, $kod, 501);
