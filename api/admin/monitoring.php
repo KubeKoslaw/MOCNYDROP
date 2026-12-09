@@ -18,16 +18,18 @@ $limitLogu = is_scalar($rawLimit) && preg_match('/^\d+$/', trim((string) $rawLim
     ? (int) trim((string) $rawLimit)
     : 50;
 
-$rawOkno = $_GET['okno'] ?? '500';
-$okno = is_scalar($rawOkno) && preg_match('/^\d+$/', trim((string) $rawOkno)) === 1
+$rawOkno = $_GET['okno'] ?? (string) Losowanie::OKNO_MONITORINGU;
+$okno = is_scalar($rawOkno) && preg_match('/^-?\d+$/', trim((string) $rawOkno)) === 1
     ? (int) trim((string) $rawOkno)
-    : 500;
+    : Losowanie::OKNO_MONITORINGU;
 
+$statystyki = Losowanie::statystyki(null, $okno);
 $alerty = Losowanie::podejrzaneSerie(null, $okno);
 
 Json::success([
     'admin' => $admin->doPublicznej(),
-    'statystyki' => Losowanie::statystyki(),
+    'statystyki' => $statystyki,
+    'okno' => $statystyki['okno'],
     'alerty' => $alerty['alerty'],
     'progi_alertow' => $alerty['progi'],
     'dziennik_audytowy' => LogAudytowy::ostatnie($limitLogu),
