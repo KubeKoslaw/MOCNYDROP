@@ -6,6 +6,7 @@ namespace MocnyDrop;
 
 final class Json
 {
+    private const MAX_BODY_BYTES = 64 * 1024;
 
     public static function respond(array $payload, int $status = 200): never
     {
@@ -58,7 +59,17 @@ final class Json
 
     public static function readBody(): array
     {
-        $raw = file_get_contents('php://input');
+        $contentLength = $_SERVER['CONTENT_LENGTH'] ?? null;
+
+        if (is_numeric($contentLength) && (int) $contentLength > self::MAX_BODY_BYTES) {
+            throw ApiException::payloadTooLarge('Body żądania nie może przekraczać 64 KiB.');
+        }
+
+        $raw = file_get_contents('php://input', false, null, 0, self::MAX_BODY_BYTES + 1);
+
+        if ($raw !== false && strlen($raw) > self::MAX_BODY_BYTES) {
+            throw ApiException::payloadTooLarge('Body żądania nie może przekraczać 64 KiB.');
+        }
 
         if ($raw === false || trim($raw) === '') {
             return [];
