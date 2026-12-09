@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace MocnyDrop\Tests;
 
+use MocnyDrop\Administrator;
 use MocnyDrop\ApiException;
 use MocnyDrop\FishingService;
 use MocnyDrop\Losowanie;
 use MocnyDrop\Przedmiot;
 use MocnyDrop\TypLosowania;
+use MocnyDrop\Uzytkownik;
 use MocnyDrop\Wedka;
 
 final class LosowanieTest extends TestCase
@@ -170,5 +172,138 @@ final class LosowanieTest extends TestCase
             Losowanie::historia($gracz['id'], 999999, $this->db),
             'limit ponad 100 jest przycinany do 100, więc i tak mieszczą się wszystkie wpisy'
         );
+    }
+
+    public function testStatystykiMonitoringuPomijajaLosowaniaSpozaOkna(): void
+    {
+        $stary = Fixtures::user($this->db, 'stary', 0.0);
+        $nowy = Fixtures::user($this->db, 'nowy', 0.0);
+        $wedkaId = Fixtures::wedka($this->db, 'Wędka', 0.0);
+        $mityczny = Fixtures::przedmiot($this->db, $wedkaId, 'Marlin', 'mityczna', 100.0);
+        $pospolity = Fixtures::przedmiot($this->db, $wedkaId, 'Anchois', 'pospolita', 2.0);
+
+        $this->dodajLosowanie($stary['id'], $mityczny, TypLosowania::Wedka, 1.0, 100.0);
+        $this->dodajLosowanie($stary['id'], $mityczny, TypLosowania::Wedka, 1.0, 100.0);
+        $pierwszeId = $this->dodajLosowanie($nowy['id'], $pospolity, TypLosowania::Skrzynka, 10.0, 2.0);
+        $ostatnieId = $this->dodajLosowanie($nowy['id'], $pospolity, TypLosowania::Wedka, 20.0, 4.0);
+
+        $statystyki = Losowanie::statystyki($this->db, 2);
+
+        $this->assertSame(
+            [
+                'rozmiar' => 2,
+                'maksymalny_rozmiar' => 5000,
+                'od_id' => $pierwszeId,
+                'do_id' => $ostatnieId,
+            ],
+            $statystyki['okno']
+        );
+        $this->assertSame(2, $statystyki['lacznie']['liczba_losowan']);
+        $this->assertSame(1, $statystyki['lacznie']['liczba_graczy']);
+        $this->assertFloat(30.0, $statystyki['lacznie']['suma_kosztow']);
+        $this->assertFloat(6.0, $statystyki['lacznie']['suma_wyplat']);
+        $this->assertFloat(0.2, $statystyki['lacznie']['rtp']);
+
+        $typy = array_column($statystyki['wedlug_typu'], null, 'typ');
+        $this->assertSame(1, $typy['wedka']['liczba_losowan']);
+        $this->assertFloat(20.0, $typy['wedka']['suma_kosztow']);
+        $this->assertFloat(4.0, $typy['wedka']['suma_wyplat']);
+        $this->assertSame(1, $typy['skrzynka']['liczba_losowan']);
+        $this->assertFloat(10.0, $typy['skrzynka']['suma_kosztow']);
+        $this->assertFloat(2.0, $typy['skrzynka']['suma_wyplat']);
+
+        $this->assertSame(['pospolita'], array_column($statystyki['rozbicie_rzadkosci'], 'kod'));
+        $this->assertSame(2, $statystyki['rozbicie_rzadkosci'][0]['liczba']);
+        $this->assertSame([4.0, 2.0], array_column($statystyki['najwieksze_wygrane'], 'wygrana_wartosc'));
+        $this->assertSame(['nowy', 'nowy'], array_column($statystyki['najwieksze_wygrane'], 'login'));
+    }
+
+    public function testAlertySeriiIRtpPomijajaGraczySpozaOkna(): void
+    {
+        $stary = Fixtures::user($this->db, 'stary', 0.0);
+        $nowy = Fixtures::user($this->db, 'nowy', 0.0);
+        $wedkaId = Fixtures::wedka($this->db, 'Wędka', 0.0);
+        $mityczny = Fixtures::przedmiot($this->db, $wedkaId, 'Marlin', 'mityczna', 100.0);
+
+        foreach ([$stary, $nowy] as $gracz) {
+            for ($i = 0; $i < 5; $i++) {
+                $this->dodajLosowanie($gracz['id'], $mityczny, TypLosowania::Wedka, 1.0, 100.0);
+            }
+        }
+
+        $wynik = Losowanie::podejrzaneSerie($this->db, 5);
+
+        $this->assertSame(5, $wynik['progi']['okno_zdarzen']);
+        $this->assertCount(2, $wynik['alerty']);
+        $this->assertSame(['seria_wygranych', 'wysokie_rtp'], array_column($wynik['alerty'], 'typ_alertu'));
+        $this->assertSame([$nowy['id'], $nowy['id']], array_column($wynik['alerty'], 'user_id'));
+        $this->assertSame(5, $wynik['alerty'][1]['liczba_losowan']);
+        $this->assertFloat(100.0, $wynik['alerty'][1]['wartosc']);
+    }
+
+    public function testOknoMonitoringuJestNormalizowane(): void
+    {
+        $this->assertSame(5000, Losowanie::statystyki($this->db)['okno']['rozmiar']);
+        $this->assertSame(5000, Losowanie::podejrzaneSerie($this->db)['progi']['okno_zdarzen']);
+
+        foreach ([[0, 1], [-10, 1], [1, 1], [5001, 5000]] as [$wejscie, $oczekiwane]) {
+            $statystyki = Losowanie::statystyki($this->db, $wejscie);
+            $alerty = Losowanie::podejrzaneSerie($this->db, $wejscie);
+
+            $this->assertSame($oczekiwane, $statystyki['okno']['rozmiar']);
+            $this->assertSame($oczekiwane, $alerty['progi']['okno_zdarzen']);
+        }
+    }
+
+    public function testPelneRaportyNieUzywajaOknaMonitoringu(): void
+    {
+        $adminKonto = Fixtures::user($this->db, 'admin', 0.0, 'admin');
+        $gracz = Fixtures::user($this->db, 'gracz', 0.0);
+        $wedkaId = Fixtures::wedka($this->db, 'Wędka', 0.0);
+        $przedmiot = Fixtures::przedmiot($this->db, $wedkaId, 'Anchois', 'pospolita', 2.0);
+        $pierwszeId = $this->dodajLosowanie($gracz['id'], $przedmiot, TypLosowania::Wedka, 1.0, 100.0);
+        $drugieId = $this->dodajLosowanie($gracz['id'], $przedmiot, TypLosowania::Skrzynka, 2.0, 3.0);
+
+        $monitoring = Losowanie::statystyki($this->db, 1);
+        $pelny = Losowanie::statystyki($this->db, null);
+
+        $this->assertSame(1, $monitoring['lacznie']['liczba_losowan']);
+        $this->assertSame(2, $pelny['lacznie']['liczba_losowan']);
+        $this->assertFloat(3.0, $pelny['lacznie']['suma_kosztow']);
+        $this->assertFloat(103.0, $pelny['lacznie']['suma_wyplat']);
+        $this->assertSame([100.0, 3.0], array_column($pelny['najwieksze_wygrane'], 'wygrana_wartosc'));
+        $this->assertNull($pelny['okno']);
+
+        $admin = Administrator::zUzytkownika(Uzytkownik::znajdz($adminKonto['id'], $this->db), $this->db);
+        $linie = preg_split('/\R/', trim($admin->eksportujRaport()));
+
+        $this->assertCount(4, $linie);
+        $this->assertSame((string) $pierwszeId, str_getcsv($linie[1])[0]);
+        $this->assertSame((string) $drugieId, str_getcsv($linie[2])[0]);
+    }
+
+    private function dodajLosowanie(
+        int $userId,
+        int $przedmiotId,
+        TypLosowania $typ,
+        float $koszt,
+        float $wygrana
+    ): int {
+        $losowanie = new Losowanie(
+            $userId,
+            $typ,
+            Przedmiot::znajdz($przedmiotId, $this->db),
+            '',
+            $koszt,
+            $wygrana,
+            1.0,
+            1.0,
+            0,
+            0,
+            $this->db
+        );
+        $losowanie->zapisz();
+
+        return $losowanie->id;
     }
 }

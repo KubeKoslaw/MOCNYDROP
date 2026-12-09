@@ -18,7 +18,7 @@ if ($format === 'json') {
     Json::success([
         'admin' => $admin->doPublicznej(),
         'wygenerowano' => date('Y-m-d H:i:s'),
-        'raport' => Losowanie::statystyki(),
+        'raport' => Losowanie::statystyki(null, null),
     ]);
 }
 

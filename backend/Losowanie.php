@@ -8,6 +8,7 @@ use PDO;
 
 final class Losowanie
 {
+    public const OKNO_MONITORINGU = 5000;
 
     public int $id;
 
@@ -178,18 +179,24 @@ final class Losowanie
         return $nazwa === null ? $typ->nazwa() : (string) $nazwa;
     }
 
-    public static function statystyki(?PDO $pdo = null): array
+    public static function statystyki(?PDO $pdo = null, ?int $okno = self::OKNO_MONITORINGU): array
     {
         $db = $pdo ?? Database::connection();
+        $okno = $okno === null ? null : max(1, min(self::OKNO_MONITORINGU, $okno));
+        $zakres = $okno === null ? null : self::zakresMonitoringu($db, $okno);
+        $parametryZakresu = self::parametryZakresu($zakres);
 
-        $ogolne = $db->query(
+        $stmt = $db->prepare(
             'SELECT COUNT(*) AS liczba,
-                    COUNT(DISTINCT user_id) AS graczy,
-                    COALESCE(SUM(koszt), 0) AS koszt,
-                    COALESCE(SUM(wygrana_wartosc), 0) AS wygrana,
-                    COALESCE(SUM(CASE WHEN udane = 0 THEN 1 ELSE 0 END), 0) AS porazki
-             FROM historia_losowan'
-        )->fetch();
+                    COUNT(DISTINCT h.user_id) AS graczy,
+                    COALESCE(SUM(h.koszt), 0) AS koszt,
+                    COALESCE(SUM(h.wygrana_wartosc), 0) AS wygrana,
+                    COALESCE(SUM(CASE WHEN h.udane = 0 THEN 1 ELSE 0 END), 0) AS porazki
+             FROM historia_losowan h'
+            . ($zakres === null ? '' : ' WHERE h.id BETWEEN ? AND ?')
+        );
+        $stmt->execute($parametryZakresu);
+        $ogolne = $stmt->fetch();
 
         $sumaKoszt = (float) ($ogolne['koszt'] ?? 0.0);
         $sumaWygrana = (float) ($ogolne['wygrana'] ?? 0.0);
@@ -199,12 +206,15 @@ final class Losowanie
         foreach (TypLosowania::cases() as $typ) {
             $stmt = $db->prepare(
                 'SELECT COUNT(*) AS liczba,
-                        COALESCE(SUM(koszt), 0) AS koszt,
-                        COALESCE(SUM(wygrana_wartosc), 0) AS wygrana,
-                        COALESCE(SUM(CASE WHEN udane = 0 THEN 1 ELSE 0 END), 0) AS porazki
-                 FROM historia_losowan WHERE typ = ?'
+                        COALESCE(SUM(h.koszt), 0) AS koszt,
+                        COALESCE(SUM(h.wygrana_wartosc), 0) AS wygrana,
+                        COALESCE(SUM(CASE WHEN h.udane = 0 THEN 1 ELSE 0 END), 0) AS porazki
+                 FROM historia_losowan h
+                 WHERE '
+                . ($zakres === null ? '' : 'h.id BETWEEN ? AND ? AND ')
+                . 'h.typ = ?'
             );
-            $stmt->execute([$typ->value]);
+            $stmt->execute([...$parametryZakresu, $typ->value]);
 
             $row = $stmt->fetch();
             $koszt = (float) ($row['koszt'] ?? 0.0);
@@ -223,16 +233,19 @@ final class Losowanie
         }
 
         $rzadkosci = [];
-
-        foreach ($db->query(
+        $stmt = $db->prepare(
             'SELECT z.kod, z.nazwa, z.kolor, z.kolejnosc, COUNT(h.id) AS liczba
              FROM historia_losowan h
              JOIN przedmioty p ON p.id = h.wynik_id
              JOIN rzadkosci z  ON z.kod = p.rzadkosc_kod
-             WHERE h.udane = 1
-             GROUP BY z.kod, z.nazwa, z.kolor, z.kolejnosc
+             WHERE h.udane = 1'
+            . ($zakres === null ? '' : ' AND h.id BETWEEN ? AND ?')
+            . ' GROUP BY z.kod, z.nazwa, z.kolor, z.kolejnosc
              ORDER BY z.kolejnosc ASC'
-        )->fetchAll() as $row) {
+        );
+        $stmt->execute($parametryZakresu);
+
+        foreach ($stmt->fetchAll() as $row) {
             $rzadkosci[] = [
                 'kod' => (string) $row['kod'],
                 'nazwa' => (string) $row['nazwa'],
@@ -242,17 +255,20 @@ final class Losowanie
         }
 
         $najwieksze = [];
-
-        foreach ($db->query(
+        $stmt = $db->prepare(
             'SELECT h.czas, h.typ, h.wygrana_wartosc, u.login, p.nazwa, p.ikona, z.nazwa AS rzadkosc, z.kolor
              FROM historia_losowan h
              JOIN uzytkownicy u ON u.id = h.user_id
              JOIN przedmioty p  ON p.id = h.wynik_id
              JOIN rzadkosci z   ON z.kod = p.rzadkosc_kod
-             WHERE h.udane = 1
-             ORDER BY h.wygrana_wartosc DESC, h.id DESC
+             WHERE h.udane = 1'
+            . ($zakres === null ? '' : ' AND h.id BETWEEN ? AND ?')
+            . ' ORDER BY h.wygrana_wartosc DESC, h.id DESC
              LIMIT 10'
-        )->fetchAll() as $row) {
+        );
+        $stmt->execute($parametryZakresu);
+
+        foreach ($stmt->fetchAll() as $row) {
             $najwieksze[] = [
                 'czas' => (string) $row['czas'],
                 'typ' => (string) $row['typ'],
@@ -278,12 +294,20 @@ final class Losowanie
             'wedlug_typu' => $wedlugTypu,
             'rozbicie_rzadkosci' => $rzadkosci,
             'najwieksze_wygrane' => $najwieksze,
+            'okno' => $okno === null ? null : [
+                'rozmiar' => $okno,
+                'maksymalny_rozmiar' => self::OKNO_MONITORINGU,
+                'od_id' => $zakres['od_id'],
+                'do_id' => $zakres['do_id'],
+            ],
         ];
     }
 
-    public static function podejrzaneSerie(?PDO $pdo = null, int $okno = 500): array
+    public static function podejrzaneSerie(?PDO $pdo = null, int $okno = self::OKNO_MONITORINGU): array
     {
         $db = $pdo ?? Database::connection();
+        $okno = max(1, min(self::OKNO_MONITORINGU, $okno));
+        $zakres = self::zakresMonitoringu($db, $okno);
 
         $dlugoscSerii = max(2, Settings::getInt(Settings::KEY_ALERT_STREAK, 3, $db));
         $minKolejnosc = max(1, Settings::getInt(Settings::KEY_ALERT_RARITY_ORDER, 4, $db));
@@ -295,7 +319,7 @@ final class Losowanie
             'min_rzadkosc_kolejnosc' => $minKolejnosc,
             'rtp_prog' => $progRtp,
             'min_losowan' => $minLosowan,
-            'okno_zdarzen' => max(1, $okno),
+            'okno_zdarzen' => $okno,
         ];
 
         $stmt = $db->prepare(
@@ -304,11 +328,10 @@ final class Losowanie
              JOIN uzytkownicy u ON u.id = h.user_id
              JOIN przedmioty p  ON p.id = h.wynik_id
              JOIN rzadkosci z   ON z.kod = p.rzadkosc_kod
-             WHERE h.udane = 1 AND h.id > (SELECT COALESCE(MAX(id), 0) - ? FROM historia_losowan)
+             WHERE h.udane = 1 AND h.id BETWEEN ? AND ?
              ORDER BY h.user_id ASC, h.id ASC'
         );
-        $stmt->bindValue(1, max(1, $okno), PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute(self::parametryZakresu($zakres));
 
         $stan = [];
 
@@ -366,7 +389,7 @@ final class Losowanie
             ];
         }
 
-        foreach (self::alertyRtp($db, $progRtp, $minLosowan) as $alert) {
+        foreach (self::alertyRtp($db, $progRtp, $minLosowan, $zakres) as $alert) {
             $alerty[] = $alert;
         }
 
@@ -379,7 +402,7 @@ final class Losowanie
         return ['alerty' => $alerty, 'progi' => $progi];
     }
 
-    private static function alertyRtp(PDO $db, float $progRtp, int $minLosowan): array
+    private static function alertyRtp(PDO $db, float $progRtp, int $minLosowan, array $zakres): array
     {
         $stmt = $db->prepare(
             'SELECT h.user_id, u.login, COUNT(*) AS liczba,
@@ -387,10 +410,13 @@ final class Losowanie
                     COALESCE(SUM(h.wygrana_wartosc), 0) AS wygrana
              FROM historia_losowan h
              JOIN uzytkownicy u ON u.id = h.user_id
+             WHERE h.id BETWEEN ? AND ?
              GROUP BY h.user_id, u.login
              HAVING liczba >= ?'
         );
-        $stmt->bindValue(1, $minLosowan, PDO::PARAM_INT);
+        $stmt->bindValue(1, $zakres['od_id'], $zakres['od_id'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(2, $zakres['do_id'], $zakres['do_id'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $stmt->bindValue(3, $minLosowan, PDO::PARAM_INT);
         $stmt->execute();
 
         $alerty = [];
@@ -427,6 +453,31 @@ final class Losowanie
         }
 
         return $alerty;
+    }
+
+    private static function zakresMonitoringu(PDO $db, int $okno): array
+    {
+        $stmt = $db->prepare(
+            'SELECT MIN(id) AS od_id, MAX(id) AS do_id
+             FROM (
+                 SELECT id FROM historia_losowan
+                 ORDER BY id DESC
+                 LIMIT ?
+             ) AS ostatnie'
+        );
+        $stmt->bindValue(1, $okno, PDO::PARAM_INT);
+        $stmt->execute();
+        $row = $stmt->fetch();
+
+        return [
+            'od_id' => $row['od_id'] === null ? null : (int) $row['od_id'],
+            'do_id' => $row['do_id'] === null ? null : (int) $row['do_id'],
+        ];
+    }
+
+    private static function parametryZakresu(?array $zakres): array
+    {
+        return $zakres === null ? [] : [$zakres['od_id'], $zakres['do_id']];
     }
 
     public static function rtpGracza(int $userId, ?PDO $pdo = null): float
