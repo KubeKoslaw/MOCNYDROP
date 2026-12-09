@@ -11,7 +11,7 @@ Strona z elementami hazardu z nagrodami o różnych wartościach, oparta na wirt
 ## Wymagania
 
 - PHP 8.2+ z rozszerzeniami `pdo_mysql` i `mbstring`
-- MariaDB 10.6+; do testów SQLite i generowania instalatora SQL także `pdo_sqlite`
+- Niedługo MariaDB 10.6+; Narazie SQLite
 - Dowolne IDE wspierające powyższe języki programowania *(Rekomendowane: VSCode, VSCodium, Apache NetBeans, PhpStorm itp.)*
 
 ## Testy
