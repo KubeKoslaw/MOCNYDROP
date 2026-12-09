@@ -314,6 +314,27 @@
         <mxCell id="class-LogAudytowy-member-8" value="+ostatnie(limit: int, pdo: ?PDO): array" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=4;" vertex="1" parent="class-LogAudytowy">
           <mxGeometry x="0.00" y="137.43" width="336.22" height="12.78" as="geometry" />
         </mxCell>
+        <mxCell id="class-LimitLogowania" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«final»&lt;/span&gt;&lt;br&gt;&lt;b&gt;LimitLogowania&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#E2E8F0;swimlaneFillColor=#FFFFFF;strokeColor=#475569;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-security">
+          <mxGeometry x="16.00" y="494.60" width="286.27" height="116.80" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LimitLogowania-member-0" value="+MAKSYMALNA_LICZBA_PROB: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-LimitLogowania">
+          <mxGeometry x="0.00" y="42.00" width="286.27" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LimitLogowania-member-1" value="+OKRES_SEKUND: int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-LimitLogowania">
+          <mxGeometry x="0.00" y="54.79" width="286.27" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LimitLogowania-member-2" value="" style="line;strokeColor=#64748B;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacing=0;rotatable=0;" vertex="1" parent="class-LimitLogowania">
+          <mxGeometry x="0.00" y="67.58" width="286.27" height="6.00" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LimitLogowania-member-3" value="+czyPrzekroczony(login: string, ip: string): bool" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-LimitLogowania">
+          <mxGeometry x="0.00" y="73.58" width="286.27" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LimitLogowania-member-4" value="+zarejestrujPorazke(login: string, ip: string): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-LimitLogowania">
+          <mxGeometry x="0.00" y="86.37" width="286.27" height="12.79" as="geometry" />
+        </mxCell>
+        <mxCell id="class-LimitLogowania-member-5" value="+wyczysc(login: string, ip: string): void" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=hidden;rotatable=0;spacingLeft=6;spacingRight=4;spacingTop=0;spacingBottom=0;fontFamily=DejaVu Sans;fontSize=10;fontColor=#1E293B;fontStyle=0;" vertex="1" parent="class-LimitLogowania">
+          <mxGeometry x="0.00" y="99.17" width="286.27" height="12.79" as="geometry" />
+        </mxCell>
         <mxCell id="class-ILosujacy" value="&lt;div&gt;&lt;span style=&quot;font-size:10px;font-weight:400&quot;&gt;«interface»&lt;/span&gt;&lt;br&gt;&lt;b&gt;ILosujacy&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;align=center;verticalAlign=middle;startSize=42;horizontal=1;childLayout=stackLayout;horizontalStack=0;resizeParent=0;resizeLast=0;collapsible=0;container=1;recursiveResize=0;rounded=1;arcSize=4;fillColor=#CFFAFE;swimlaneFillColor=#FFFFFF;strokeColor=#0E7490;fontColor=#0F172A;fontFamily=DejaVu Sans;fontSize=13;fontStyle=1;whiteSpace=wrap;spacing=0;" vertex="1" parent="package-catalog">
           <mxGeometry x="1051.89" y="617.60" width="121.83" height="58.80" as="geometry" />
         </mxCell>
