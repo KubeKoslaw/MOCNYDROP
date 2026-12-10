@@ -1,7 +1,6 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Kimi — aktualizacja na podstawie kodu">
   <diagram id="d_mocnydrop_usecase" name="Diagram przypadków użycia — zaktualizowany">
-    <mxGraphModel dx="2240" dy="1183" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1750" background="#0d1424" math="0" shadow="0">
+    <mxGraphModel dx="2929" dy="1868" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1750" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
