@@ -282,6 +282,73 @@ final class LosowanieTest extends TestCase
         $this->assertSame((string) $drugieId, str_getcsv($linie[2])[0]);
     }
 
+    public function testPodsumowanieGraczaZwracaZeraDlaPustejHistorii(): void
+    {
+        $gracz = Fixtures::user($this->db, 'nowicjusz', 100.0);
+
+        $podsumowanie = Losowanie::podsumowanieGracza($gracz['id'], $this->db);
+
+        $this->assertSame(0, $podsumowanie['liczba_losowan']);
+        $this->assertSame(0, $podsumowanie['liczba_wygranych']);
+        $this->assertSame(0, $podsumowanie['liczba_przegranych']);
+        $this->assertFloat(0.0, $podsumowanie['skutecznosc_procent']);
+        $this->assertFloat(0.0, $podsumowanie['suma_wygranych']);
+        $this->assertFloat(0.0, $podsumowanie['suma_kosztow']);
+        $this->assertFloat(0.0, $podsumowanie['bilans_laczny']);
+        $this->assertFloat(0.0, $podsumowanie['srednia_wygrana']);
+        $this->assertFloat(0.0, $podsumowanie['sredni_bilans']);
+        $this->assertFloat(0.0, $podsumowanie['najwieksza_wygrana']);
+        $this->assertFloat(0.0, $podsumowanie['rtp']);
+        $this->assertNull($podsumowanie['najlepszy_drop']);
+        $this->assertSame([], $podsumowanie['rzadkosci']);
+    }
+
+    public function testPodsumowanieGraczaLiczySumySrednieWygranePrzegraneIRekord(): void
+    {
+        $gracz = Fixtures::user($this->db, 'lowca', 100.0);
+        $obcy = Fixtures::user($this->db, 'obcy', 100.0);
+        $wedkaId = Fixtures::wedka($this->db, 'Wędka', 0.0);
+        $pospolity = Fixtures::przedmiot($this->db, $wedkaId, 'Anchois', 'pospolita', 3.0, null, 'anchovy.png');
+        $mityczny = Fixtures::przedmiot($this->db, $wedkaId, 'Złoty Karp', 'mityczna', 45.0, null, 'golden_carp.png');
+
+        $this->dodajLosowanie($gracz['id'], $mityczny, TypLosowania::Wedka, 10.0, 45.0);
+        $this->dodajLosowanie($gracz['id'], $pospolity, TypLosowania::Skrzynka, 10.0, 3.0);
+        (new Losowanie(
+            $gracz['id'],
+            TypLosowania::Wedka,
+            Przedmiot::znajdz($pospolity, $this->db),
+            '',
+            5.0,
+            0.0,
+            1.0,
+            1.0,
+            0,
+            0,
+            $this->db,
+            0,
+            false
+        ))->zapisz();
+        $this->dodajLosowanie($obcy['id'], $mityczny, TypLosowania::Wedka, 1.0, 999.0);
+
+        $podsumowanie = Losowanie::podsumowanieGracza($gracz['id'], $this->db);
+
+        $this->assertSame(3, $podsumowanie['liczba_losowan']);
+        $this->assertSame(1, $podsumowanie['liczba_wygranych']);
+        $this->assertSame(2, $podsumowanie['liczba_przegranych']);
+        $this->assertFloat(33.3, $podsumowanie['skutecznosc_procent']);
+        $this->assertFloat(48.0, $podsumowanie['suma_wygranych']);
+        $this->assertFloat(25.0, $podsumowanie['suma_kosztow']);
+        $this->assertFloat(23.0, $podsumowanie['bilans_laczny']);
+        $this->assertFloat(16.0, $podsumowanie['srednia_wygrana']);
+        $this->assertFloat(7.67, $podsumowanie['sredni_bilans']);
+        $this->assertFloat(45.0, $podsumowanie['najwieksza_wygrana']);
+        $this->assertFloat(1.92, $podsumowanie['rtp']);
+        $this->assertSame('Złoty Karp', $podsumowanie['najlepszy_drop']['nazwa']);
+        $this->assertFloat(45.0, $podsumowanie['najlepszy_drop']['wygrana_wartosc']);
+        $this->assertSame(['pospolita', 'mityczna'], array_column($podsumowanie['rzadkosci'], 'kod'));
+        $this->assertSame([1, 1], array_column($podsumowanie['rzadkosci'], 'liczba'));
+    }
+
     private function dodajLosowanie(
         int $userId,
         int $przedmiotId,

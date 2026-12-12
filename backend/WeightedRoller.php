@@ -107,6 +107,6 @@ final class WeightedRoller
 
     public static function randomFloat(): float
     {
-        return mt_rand() / mt_getrandmax();
+        return random_int(0, 999_999_999) / 1_000_000_000;
     }
 }

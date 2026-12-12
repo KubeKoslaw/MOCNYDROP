@@ -66,6 +66,11 @@ export function createApi(options = {}) {
   };
 }
 
+/**
+ * POST api/token.php — jedyne miejsce, które wymienia kod autoryzacyjny
+ * albo refresh token na nową parę tokenów. Nie korzysta z ApiClient,
+ * żeby auto-refresh nie mógł wywołać sam siebie rekurencyjnie.
+ */
 export async function tokenRequest(body) {
   let response;
   try {
@@ -90,9 +95,9 @@ export async function tokenRequest(body) {
     throw err;
   }
 
-  if (!response.ok || data.success === false) {
-    const err = new Error(data.error || `Błąd serwera (HTTP ${response.status})`);
-    err.kod = data.kod || 'error';
+  if (!response.ok || !data || data.success === false) {
+    const err = new Error(data?.error || `Błąd serwera (HTTP ${response.status})`);
+    err.kod = data?.kod || 'error';
     err.status = response.status;
     throw err;
   }
@@ -100,6 +105,14 @@ export async function tokenRequest(body) {
   return data;
 }
 
+/**
+ * Klient JSON API.
+ *
+ * OAuth 2.0: każde żądanie (poza login/register) idzie z nagłówkiem
+ * `Authorization: Bearer <access>`. Gdy serwer zwróci 401 / kod
+ * `unauthorized`, klient RAZ próbuje odświeżyć access token przez
+ * `token.php`, a następnie powtarza oryginalne żądanie.
+ */
 export class ApiClient {
   constructor(app, baseUrl = API_BASE) {
     this.app = app;
@@ -112,6 +125,10 @@ export class ApiClient {
 
   async fetch(endpoint, options = {}) {
     return this.request(endpoint, options, true);
+  }
+
+  async download(endpoint) {
+    return this.request(endpoint, { responseType: 'blob' }, true);
   }
 
   async request(endpoint, options, allowRefresh) {
@@ -136,6 +153,12 @@ export class ApiClient {
     }
 
     let data;
+    if (options.responseType === 'blob' && response.ok) {
+      const disposition = response.headers.get('Content-Disposition') || '';
+      const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1] || null;
+      return { blob: await response.blob(), filename };
+    }
+
     try {
       data = await response.json();
     } catch {
@@ -145,7 +168,7 @@ export class ApiClient {
       throw err;
     }
 
-    const unauthorized = response.status === 401 || data.kod === 'unauthorized';
+    const unauthorized = response.status === 401 || data?.kod === 'unauthorized';
 
     if (unauthorized && options.auth !== false) {
       if (allowRefresh && getRefreshToken()) {
@@ -161,9 +184,9 @@ export class ApiClient {
       }
     }
 
-    if (!response.ok || data.success === false) {
-      const err = new Error(data.error || `Błąd serwera (HTTP ${response.status})`);
-      err.kod = data.kod || 'error';
+    if (!response.ok || !data || data.success === false) {
+      const err = new Error(data?.error || `Błąd serwera (HTTP ${response.status})`);
+      err.kod = data?.kod || 'error';
       err.status = response.status;
       throw err;
     }

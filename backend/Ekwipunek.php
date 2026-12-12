@@ -180,6 +180,112 @@ final class Ekwipunek
         ];
     }
 
+    /** @param array<int|string> $ekwipunekIds */
+    public function sprzedajWpisy(array $ekwipunekIds): array
+    {
+        $ids = [];
+
+        foreach ($ekwipunekIds as $rawId) {
+            if (is_int($rawId) && $rawId > 0) {
+                $ids[$rawId] = $rawId;
+            } elseif (is_string($rawId) && preg_match('/^[1-9]\d*$/', trim($rawId)) === 1) {
+                $parsed = (int) trim($rawId);
+                $ids[$parsed] = $parsed;
+            }
+        }
+
+        $unikalneIds = array_values($ids);
+
+        if ($unikalneIds === []) {
+            throw ApiException::badRequest('Wybierz co najmniej jeden przedmiot do sprzedaży.', 'invalid_ids');
+        }
+
+        if (count($unikalneIds) > 200) {
+            throw ApiException::badRequest('Jednorazowo można sprzedać maksymalnie 200 przedmiotów.', 'too_many_items');
+        }
+
+        $db = $this->polaczenie();
+        $placeholders = implode(', ', array_fill(0, count($unikalneIds), '?'));
+
+        $db->beginTransaction();
+
+        try {
+            $sel = $db->prepare(
+                "SELECT id, wartosc FROM ekwipunek
+                 WHERE user_id = ? AND sprzedany = 0 AND id IN ({$placeholders})
+                 ORDER BY id ASC"
+            );
+            $sel->execute([$this->uzytkownikId, ...$unikalneIds]);
+            $wiersze = $sel->fetchAll();
+
+            if ($wiersze === []) {
+                throw ApiException::notFound('Nie znaleziono wskazanych przedmiotów w ekwipunku.', 'item_not_found');
+            }
+
+            $znalezioneIds = array_map(static fn (array $r): int => (int) $r['id'], $wiersze);
+            $lacznaKwota = round(
+                array_sum(array_map(static fn (array $r): float => (float) $r['wartosc'], $wiersze)),
+                2
+            );
+
+            $updPlaceholders = implode(', ', array_fill(0, count($znalezioneIds), '?'));
+            $upd = $db->prepare(
+                "UPDATE ekwipunek SET sprzedany = 1, sprzedano_kiedy = CURRENT_TIMESTAMP
+                 WHERE user_id = ? AND sprzedany = 0 AND id IN ({$updPlaceholders})"
+            );
+            $upd->execute([$this->uzytkownikId, ...$znalezioneIds]);
+
+            if ($upd->rowCount() !== count($znalezioneIds)) {
+                throw ApiException::conflict('Część przedmiotów została już sprzedana lub użyta — spróbuj ponownie.', 'already_sold');
+            }
+
+            $portfel = Portfel::dlaUzytkownika($this->uzytkownikId, $db);
+            $portfel->dodajSrodki($lacznaKwota);
+
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
+        }
+
+        $liczba = count($znalezioneIds);
+
+        return [
+            'success' => true,
+            'sprzedane_ids' => $znalezioneIds,
+            'liczba_sprzedanych' => $liczba,
+            'otrzymane_monety' => $lacznaKwota,
+            'nowe_saldo' => round($portfel->saldo, 2),
+            'ekwipunek' => $this->lista(),
+            'podsumowanie' => $this->podsumowanie(),
+            'message' => sprintf(
+                'Sprzedano %d %s za %s monet.',
+                $liczba,
+                self::odmianaPrzedmiotu($liczba),
+                ApiException::money($lacznaKwota)
+            ),
+        ];
+    }
+
+    private static function odmianaPrzedmiotu(int $liczba): string
+    {
+        if ($liczba === 1) {
+            return 'przedmiot';
+        }
+
+        $last = $liczba % 10;
+        $lastTwo = $liczba % 100;
+
+        if ($last >= 2 && $last <= 4 && ($lastTwo < 12 || $lastTwo > 14)) {
+            return 'przedmioty';
+        }
+
+        return 'przedmiotów';
+    }
+
     private function sprzedajWiersz(int $ekwipunekId, float $cena): array
     {
         $db = $this->polaczenie();

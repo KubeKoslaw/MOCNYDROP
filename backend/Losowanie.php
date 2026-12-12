@@ -496,6 +496,95 @@ final class Losowanie
         return $koszt > 0.0 ? round((float) ($row['wygrana'] ?? 0.0) / $koszt, 4) : 0.0;
     }
 
+    public static function podsumowanieGracza(int $userId, ?PDO $pdo = null): array
+    {
+        $db = $pdo ?? Database::connection();
+
+        $stmt = $db->prepare(
+            'SELECT COUNT(*) AS liczba_losowan,
+                    COALESCE(SUM(CASE WHEN udane = 1 AND wygrana_wartosc >= koszt THEN 1 ELSE 0 END), 0) AS liczba_wygranych,
+                    COALESCE(SUM(CASE WHEN udane = 0 OR wygrana_wartosc < koszt THEN 1 ELSE 0 END), 0) AS liczba_przegranych,
+                    COALESCE(SUM(koszt), 0) AS suma_kosztow,
+                    COALESCE(SUM(wygrana_wartosc), 0) AS suma_wygranych,
+                    COALESCE(MAX(CASE WHEN udane = 1 THEN wygrana_wartosc ELSE 0 END), 0) AS najwieksza_wygrana
+             FROM historia_losowan
+             WHERE user_id = ?'
+        );
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch() ?: [];
+
+        $liczba = (int) ($row['liczba_losowan'] ?? 0);
+        $wygrane = (int) ($row['liczba_wygranych'] ?? 0);
+        $przegrane = (int) ($row['liczba_przegranych'] ?? 0);
+        $sumaKosztow = (float) ($row['suma_kosztow'] ?? 0.0);
+        $sumaWygranych = (float) ($row['suma_wygranych'] ?? 0.0);
+        $najwieksza = (float) ($row['najwieksza_wygrana'] ?? 0.0);
+        $bilans = round($sumaWygranych - $sumaKosztow, 2);
+
+        $stmtRzadkosci = $db->prepare(
+            'SELECT z.kod, z.nazwa, z.kolor, COUNT(h.id) AS liczba
+             FROM historia_losowan h
+             JOIN przedmioty p ON p.id = h.wynik_id
+             JOIN rzadkosci z  ON z.kod = p.rzadkosc_kod
+             WHERE h.user_id = ? AND h.udane = 1
+             GROUP BY z.kod, z.nazwa, z.kolor, z.kolejnosc
+             ORDER BY z.kolejnosc ASC'
+        );
+        $stmtRzadkosci->execute([$userId]);
+
+        $rzadkosci = [];
+        foreach ($stmtRzadkosci->fetchAll() as $r) {
+            $rzadkosci[] = [
+                'kod' => (string) $r['kod'],
+                'nazwa' => (string) $r['nazwa'],
+                'kolor' => (string) $r['kolor'],
+                'liczba' => (int) $r['liczba'],
+            ];
+        }
+
+        $stmtBest = $db->prepare(
+            'SELECT h.typ, h.wygrana_wartosc, h.czas, p.nazwa, p.ikona, z.nazwa AS rzadkosc, z.kolor
+             FROM historia_losowan h
+             JOIN przedmioty p ON p.id = h.wynik_id
+             JOIN rzadkosci z  ON z.kod = p.rzadkosc_kod
+             WHERE h.user_id = ? AND h.udane = 1
+             ORDER BY h.wygrana_wartosc DESC, h.id DESC
+             LIMIT 1'
+        );
+        $stmtBest->execute([$userId]);
+        $best = $stmtBest->fetch();
+
+        $najlepszyDrop = null;
+        if ($best !== false) {
+            $typ = TypLosowania::zBazy((string) $best['typ']) ?? TypLosowania::Wedka;
+            $najlepszyDrop = [
+                'nazwa' => (string) $best['nazwa'],
+                'rzadkosc' => (string) $best['rzadkosc'],
+                'kolor' => (string) $best['kolor'],
+                'ikona' => Config::iconUrl((string) $best['ikona']),
+                'wygrana_wartosc' => round((float) $best['wygrana_wartosc'], 2),
+                'czas' => (string) $best['czas'],
+                'typ_nazwa' => $typ->nazwa(),
+            ];
+        }
+
+        return [
+            'liczba_losowan' => $liczba,
+            'liczba_wygranych' => $wygrane,
+            'liczba_przegranych' => $przegrane,
+            'skutecznosc_procent' => $liczba > 0 ? round(($wygrane / $liczba) * 100, 1) : 0.0,
+            'suma_wygranych' => round($sumaWygranych, 2),
+            'suma_kosztow' => round($sumaKosztow, 2),
+            'bilans_laczny' => $bilans,
+            'srednia_wygrana' => $liczba > 0 ? round($sumaWygranych / $liczba, 2) : 0.0,
+            'sredni_bilans' => $liczba > 0 ? round($bilans / $liczba, 2) : 0.0,
+            'najwieksza_wygrana' => round($najwieksza, 2),
+            'rtp' => $sumaKosztow > 0.0 ? round($sumaWygranych / $sumaKosztow, 4) : 0.0,
+            'najlepszy_drop' => $najlepszyDrop,
+            'rzadkosci' => $rzadkosci,
+        ];
+    }
+
     private function polaczenie(): PDO
     {
         return $this->db ??= Database::connection();

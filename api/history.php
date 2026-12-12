@@ -22,4 +22,5 @@ Json::success([
     'historia' => Losowanie::historia($uzytkownik->id, $limit),
     'rozbicie_rzadkosci' => Losowanie::rozbicieRzadkosci($uzytkownik->id),
     'rtp' => Losowanie::rtpDlaTypu(TypLosowania::Wedka),
+    'podsumowanie' => Losowanie::podsumowanieGracza($uzytkownik->id),
 ]);

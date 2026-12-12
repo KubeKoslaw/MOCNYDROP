@@ -8,3 +8,6 @@ database/*.db
 /composer.phar
 /.phpunit.cache/
 tests/bruno/**/environments/*.yml
+AGENTS.md
+/reports/
+/research_notes/

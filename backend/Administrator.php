@@ -76,20 +76,32 @@ final class Administrator extends Uzytkownik
         }
 
         $db = $this->polaczenie();
-        $portfel = $u->portfel($db);
+        $db->beginTransaction();
 
-        if ($kwota > 0) {
-            $portfel->dodajSrodki($kwota);
-        } elseif (!$portfel->pobierzOplate(-$kwota)) {
-            throw ApiException::insufficientFunds(-$kwota, $portfel->saldo);
+        try {
+            $portfel = $u->portfel($db);
+
+            if ($kwota > 0) {
+                $portfel->dodajSrodki($kwota);
+            } elseif (!$portfel->pobierzOplate(-$kwota)) {
+                throw ApiException::insufficientFunds(-$kwota, $portfel->saldo);
+            }
+
+            LogAudytowy::wpis(
+                'korekta_saldo',
+                $this->id,
+                sprintf('user_id=%d kwota=%.2f saldo_po=%.2f', $u->id, $kwota, $portfel->saldo),
+                $db
+            );
+
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            throw $e;
         }
-
-        LogAudytowy::wpis(
-            'korekta_saldo',
-            $this->id,
-            sprintf('user_id=%d kwota=%.2f saldo_po=%.2f', $u->id, $kwota, $portfel->saldo),
-            $db
-        );
     }
 
     public function edytujSkrzynke(Skrzynka $s): void
@@ -235,6 +247,11 @@ final class Administrator extends Uzytkownik
         $u->zablokowany = false;
     }
 
+    private static function csvText(string $value): string
+    {
+        return preg_match('/^[=+\-@]/', $value) === 1 ? "'" . $value : $value;
+    }
+
     public function eksportujRaport(): string
     {
         $db = $this->polaczenie();
@@ -268,7 +285,7 @@ final class Administrator extends Uzytkownik
                 (int) $row['id'],
                 (string) $row['czas'],
                 (string) $row['typ'],
-                (string) ($row['login'] ?? ''),
+                self::csvText((string) ($row['login'] ?? '')),
                 $koszt,
                 $wygrana,
                 round($wygrana - $koszt, 2),

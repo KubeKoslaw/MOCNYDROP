@@ -6,7 +6,10 @@ import {
   STATUS_TEXT,
   TIMINGS,
 } from '../public/assets/js/fishing/config.js';
-import { ApiError, createApi } from '../public/assets/js/fishing/api.js';
+import { ApiClient, ApiError, createApi } from '../public/assets/js/fishing/api.js';
+import { rigPose } from '../public/assets/js/fishing/rig.js';
+import { fishingSpot } from '../public/assets/js/fishing/lake.js';
+import { moveStrip, safeIcon } from '../public/assets/js/fishing/reel.js';
 import {
   REQUIRED_PRZEDMIOT_FIELDS,
   STRIP_COPIES,
@@ -18,8 +21,7 @@ import {
 } from '../public/assets/js/fishing/contract.js';
 
 /**
- * tests/check-fishing.mjs — testy modułów animacji v1 (bez DOM, bez backendu).
- * Sprawdza config, kontrakt paska `reel` (ruletka) i klienta API.
+ * Testy rzutu, kontraktu paska i klienta API bez DOM i backendu.
  * Uruchomienie: `node tests/check-fishing.mjs` (exit 0 = ZIELONE, 1 = CZERWONE).
  */
 
@@ -67,6 +69,36 @@ check('kolejność rzadkości jak w bazie',
   RARITY_ORDER.join(',') === 'pospolita,przecietna,niezla,mityczna,niesamowita,ultra');
 check('obiekty config są zamrożone',
   [PHASES, PHASE_ORDER, TIMINGS, STATUS_TEXT, BUTTON_TEXT, RARITY_ORDER].every((object) => Object.isFrozen(object)));
+
+const rods = ['bambusowa', 'splawikowa', 'spinningowa', 'morska', 'glebinowa', 'otchlani'];
+const spots = rods.map(rod => fishingSpot('assets/icons/rod_' + rod + '.svg'));
+check('sześć wędek ma różne łowiska', new Set(spots.map(spot => spot.name)).size === rods.length);
+check('nieznana wędka używa panoramy jeziora', fishingSpot('rod_nowa.svg').key === 'splawikowa');
+check('ikona paska pochodzi z katalogu gry', safeIcon({ ikona: 'assets/icons/rod_morska.svg' }) === 'assets/icons/rod_morska.svg'
+  && safeIcon({ ikona: 'https://example.com/image.png' }) === '');
+let position;
+const track = { style: { setProperty: (name, value) => { if (name === '--offset') position = value; } } };
+moveStrip(track, 1);
+check('pasek zatrzymuje się na środku zwycięskiej komórki', position === -20.5);
+
+console.log('\nrig.js — zamach, lot, branie i hol');
+const { backswing, landing, requesting } = TIMINGS;
+check('branie następuje po lądowaniu', backswing < landing && landing < requesting);
+for (const width of [400, 1120]) {
+  const pose = (time, haul = 0) => rigPose(width, time, haul);
+  const release = pose(backswing);
+  const flight = pose((backswing + landing) / 2);
+  const impact = pose(landing);
+  const waiting = pose(landing + 8000);
+  const bite = pose(requesting + 180, 0.1);
+  const end = pose(requesting + TIMINGS.spinMin, 1);
+  check(`zamach i lot po łuku (${width})`,
+    release.tipX < pose(0).tipX && flight.y < release.y && release.x < flight.x && flight.x < impact.x);
+  check(`spławik trafia w wodę i pozostaje na powierzchni (${width})`,
+    impact.y === impact.water && waiting.x === impact.x && Math.abs(waiting.y - waiting.water) <= 3);
+  check(`branie zanurza spławik, hol przyciąga i unosi zdobycz (${width})`,
+    bite.y > bite.water + 15 && end.x < impact.x && end.y + 100 < end.water && Math.abs(end.x - end.tipX) < 0.01);
+}
 
 console.log('\ncontract.js — payload z `reel` (pasek ruletki)');
 
@@ -221,6 +253,19 @@ try {
   check('nie-JSON -> kod bad_response', false, 'brak wyjątku');
 } catch (error) {
   check('nie-JSON -> kod bad_response', error.kod === 'bad_response' && error.status === 500);
+}
+
+// Wspólny klient nadal obsługuje odpowiedzi JSON i pobieranie plików.
+const originalFetch = globalThis.fetch;
+try {
+  const client = new ApiClient({});
+  globalThis.fetch = async () => Response.json({ success: true, wedki: [] });
+  check('ApiClient obsługuje listę wędek', (await client.fetch('wedki.php', { auth: false })).wedki.length === 0);
+  globalThis.fetch = async () => new Response('test', { headers: { 'Content-Disposition': 'attachment; filename="raport.csv"' } });
+  const download = await client.download('raport.php');
+  check('ApiClient zachowuje treść i nazwę pliku', download.filename === 'raport.csv' && await download.blob.text() === 'test');
+} finally {
+  globalThis.fetch = originalFetch;
 }
 
 console.log('\n' + '='.repeat(64));

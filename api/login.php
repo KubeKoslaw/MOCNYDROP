@@ -26,7 +26,7 @@ $redirectUri = trim((string) ($body['redirect_uri'] ?? ''));
 
 if ($redirectUri === '') {
     $redirectUri = '/';
-} elseif (preg_match('~^/(?!/)[^\r\n]*$~', $redirectUri) !== 1) {
+} elseif (preg_match('~^/(?!/)[^\\\\\r\n]*$~', $redirectUri) !== 1) {
     throw ApiException::badRequest(
         'Nieprawidłowy redirect_uri — dozwolona jest tylko ścieżka same-origin zaczynająca się od /.',
         'invalid_redirect_uri'

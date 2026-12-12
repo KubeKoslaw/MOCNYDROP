@@ -77,12 +77,9 @@ final class FishingService
             throw $e;
         }
 
-        $dlugosc = Settings::getInt(Settings::KEY_REEL_LENGTH, 60, $db);
-        $indeksWygranej = Settings::getInt(Settings::KEY_REEL_WINNER_INDEX, 54, $db);
-
-        if ($indeksWygranej >= $dlugosc) {
-            $indeksWygranej = max(0, $dlugosc - 1);
-        }
+        $reelConfig = Reel::settings($db);
+        $dlugosc = $reelConfig['dlugosc'];
+        $indeksWygranej = $reelConfig['indeks_wygranej'];
 
         $reel = Reel::build($pula, $winner, $dlugosc, $indeksWygranej, $random);
 

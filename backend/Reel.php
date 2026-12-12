@@ -5,9 +5,21 @@ declare(strict_types=1);
 namespace MocnyDrop;
 
 use InvalidArgumentException;
+use PDO;
 
 final class Reel
 {
+
+    public static function settings(?PDO $pdo = null): array
+    {
+        $length = max(1, Settings::getInt(Settings::KEY_REEL_LENGTH, 60, $pdo));
+        $winnerIndex = Settings::getInt(Settings::KEY_REEL_WINNER_INDEX, 54, $pdo);
+
+        return [
+            'dlugosc' => $length,
+            'indeks_wygranej' => min(max(0, $winnerIndex), $length - 1),
+        ];
+    }
 
     public static function build(
         array $pool,

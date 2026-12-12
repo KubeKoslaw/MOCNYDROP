@@ -366,7 +366,7 @@ final class OauthTest extends TestCase
 
     public function testBrakGrantTypeDajeUnsupportedGrantType(): void
     {
-        $wynik = $this->uruchomApiTokenZPustymCialem();
+        $wynik = $this->uruchomApiZFormularzem('token.php');
 
         $this->assertTrue(
             str_contains($wynik, 'unsupported_grant_type'),
@@ -374,7 +374,17 @@ final class OauthTest extends TestCase
         );
     }
 
-    private function uruchomApiTokenZPustymCialem(): string
+    public function testLoginOdrzucaRedirectUriZUkosnikiemOdwrotnym(): void
+    {
+        $wynik = $this->uruchomApiZFormularzem('login.php', ['redirect_uri' => "/\\evil.example"]);
+
+        $this->assertTrue(
+            str_contains($wynik, 'invalid_redirect_uri'),
+            'Przeglądarka może znormalizować /\\evil.example do zewnętrznego //evil.example'
+        );
+    }
+
+    private function uruchomApiZFormularzem(string $endpoint, array $post = []): string
     {
         $sciezka = tempnam(sys_get_temp_dir(), 'mocnydrop-oauth-');
 
@@ -384,9 +394,10 @@ final class OauthTest extends TestCase
 
         $skrypt = "<?php\n"
             . '$_SERVER["REQUEST_METHOD"] = "POST";' . "\n"
-            . '$_SERVER["CONTENT_TYPE"] = "application/json";' . "\n"
+            . '$_SERVER["CONTENT_TYPE"] = "application/x-www-form-urlencoded";' . "\n"
             . '$_SERVER["HTTP_ACCEPT"] = "application/json";' . "\n"
-            . 'require ' . var_export(dirname(__DIR__) . '/api/token.php', true) . ";\n";
+            . '$_POST = ' . var_export($post, true) . ";\n"
+            . 'require ' . var_export(dirname(__DIR__) . '/api/' . basename($endpoint), true) . ";\n";
 
         file_put_contents($sciezka, $skrypt);
 

@@ -102,24 +102,7 @@ final class Wedka
         $items = [];
 
         foreach ($stmt->fetchAll() as $row) {
-            $ikona = (string) $row['ikona'];
-
-            $items[] = [
-                'przedmiot_id' => (int) $row['przedmiot_id'],
-                'nazwa' => (string) $row['nazwa'],
-                'rzadkosc_kod' => (string) $row['rzadkosc_kod'],
-                'rzadkosc_nazwa' => (string) $row['rzadkosc_nazwa'],
-                'rzadkosc_kolejnosc' => (int) $row['rzadkosc_kolejnosc'],
-                'mnoznik' => (float) $row['mnoznik'],
-                'waga_domyslna' => (float) $row['waga_domyslna'],
-                'kolor' => (string) $row['kolor'],
-                'wartosc' => (float) $row['wartosc'],
-                'ikona' => $ikona,
-                'ikona_url' => Config::iconUrl($ikona),
-                'ikona_istnieje' => Config::iconExists($ikona),
-                'opis' => (string) $row['opis'],
-                'waga' => (float) $row['waga'],
-            ];
+            $items[] = Przedmiot::wierszPuli($row);
         }
 
         $chances = WeightedRoller::chances($items);

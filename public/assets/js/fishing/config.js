@@ -1,17 +1,5 @@
-/**
- * Animacja v1 — konfiguracja faz i czasów.
- * Scena to prosty panel-pasek (ruletka ikon); wyniki i `reel` pochodzą z API.
- * v2: nowe fazy/czasy dopisuje się tutaj; wygląd opisuje CSS (`[data-phase]`).
- */
-
-/**
- * Adres API (względny — strona żyje w katalogu głównym projektu) i klucz,
- * pod którym main.js trzyma access token w localStorage. Muszą być zgodne
- * z `main.js`; `<fishing-scene token-key="...">` może je nadpisać.
- */
 export const API_BASE = 'api/';
 export const ACCESS_KEY = 'mocnydrop_access_token';
-/** Refresh token zapisuje wyłącznie main.js (scena go nie używa). */
 export const REFRESH_KEY = 'mocnydrop_refresh_token';
 
 export const PHASES = Object.freeze({
@@ -29,29 +17,40 @@ export const PHASE_ORDER = Object.freeze([
   PHASES.REVEAL,
 ]);
 
-/** Czasy w ms; `spinMin`/`spinMax` to widełki kręcenia paska. */
+// Milisekundy od początku rzutu. Branie wymaga też odpowiedzi serwera.
 export const TIMINGS = Object.freeze({
-  requesting: 250,
-  spinMin: 1600,
-  spinMax: 2200,
+  backswing: 300,
+  landing: 950,
+  requesting: 1550,
+  spinMin: 1800,
+  spinMax: 2100,
   reducedScale: 0.2,
 });
 
 export const STATUS_TEXT = Object.freeze({
-  [PHASES.IDLE]: 'Gotowy? Zakręć łowiskiem.',
-  [PHASES.REQUESTING]: 'Losowanie…',
-  [PHASES.SPINNING]: 'Pasek się kręci…',
+  [PHASES.IDLE]: '',
+  [PHASES.REQUESTING]: 'Zarzucanie…',
+  [PHASES.SPINNING]: 'Branie!',
   [PHASES.REVEAL]: '',
   [PHASES.ERROR]: '',
 });
 
 export const BUTTON_TEXT = Object.freeze({
   idle: 'Zarzuć wędkę',
-  requesting: 'Losowanie…',
-  spinning: 'Kręci się…',
+  requesting: 'Zarzucanie…',
+  spinning: 'Holowanie…',
   reveal: 'Złowiono!',
   error: 'Zarzuć wędkę',
 });
+
+export function castsLabel(count) {
+  const n = Math.abs(Number(count) || 0);
+  const last = n % 10;
+  const lastTwo = n % 100;
+  if (n === 1) return '1 zarzut';
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} zarzuty`;
+  return `${n} zarzutów`;
+}
 
 export const RARITY_ORDER = Object.freeze([
   'pospolita', 'przecietna', 'niezla', 'mityczna', 'niesamowita', 'ultra',

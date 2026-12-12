@@ -15,26 +15,25 @@
 </head>
 <body>
 
-  <div id="splash-screen" class="splash-screen" aria-hidden="true">
-    <div class="splash-inner">
-      <div class="splash-icon">🎣</div>
-      <div class="splash-title">MOCNY <span>DROP</span></div>
-      <div class="splash-bar"><span></span></div>
-    </div>
-  </div>
-
   <header class="site-navbar">
     <div class="brand">
-      <span class="brand-icon">🎣</span>
-      <span class="brand-title">MOCNY DROP</span>
+      <svg viewBox="0 0 46 36" width="42" aria-hidden="true">
+        <path fill="currentColor" d="M1 7 15 13Q28 -1 45 14Q31 34 15 22L2 30 6 18Z"/>
+        <path fill="#10151f" d="m13 12 9 5-9 5 4-5Zm16-6q-8 12 3 21l-6-2q-7-9 0-19Z"/>
+        <circle cx="36" cy="13" r="2.4" fill="#10151f"/>
+      </svg>
+      <span class="brand-title">MOCNY<span>DROP</span></span>
     </div>
 
     <nav aria-label="Tryby gry">
       <ul class="nav-links">
-        <li><button class="nav-item-btn active" data-target-mode="fish"> Łowisko</button></li>
-        <li><button class="nav-item-btn" data-target-mode="cases"> Skrzynki</button></li>
-        <li><button class="nav-item-btn" data-target-mode="history"> Historia</button></li>
-        <li id="nav-admin-item" hidden><button class="nav-item-btn" data-target-mode="admin"> Panel administratora</button></li>
+        <li><button class="nav-item-btn active" data-target-mode="fish">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7v9a5 5 0 1 1-10 0v-4l4 4M14 3l6-1"/><circle cx="14" cy="5" r="2"/></svg>Łowisko</button></li>
+        <li><button class="nav-item-btn" data-target-mode="cases">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 3-4h12l3 4v12H3ZM3 10h7m4 0h7M10 9h4v5h-4Z"/></svg>Skrzynki</button></li>
+        <li><button class="nav-item-btn" data-target-mode="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2"/></svg>Historia</button></li>
+        <li id="nav-admin-item" hidden><button class="nav-item-btn" data-target-mode="admin">Administracja</button></li>
       </ul>
     </nav>
 
@@ -45,15 +44,16 @@
         <button id="btn-demo-account" class="btn btn-gold btn-sm"> Szybkie Demo</button>
       </div>
 
-      <div id="nav-auth-box" class="nav-auth-box" style="display: none;">
+      <div id="nav-auth-box" class="nav-auth-box" hidden>
         <div class="wallet-badge" title="Twoje saldo">
-          <span class="wallet-coin">🪙</span>
+          <span class="wallet-coin" aria-label="Monety">M</span>
           <span id="nav-saldo-val" class="wallet-amount">0,00</span>
         </div>
         <button id="btn-profile" class="user-profile-btn" type="button"
                 aria-haspopup="dialog" aria-controls="profile-modal" title="Otwórz profil">
+          <span id="nav-avatar" aria-hidden="true"></span>
           <span id="nav-user-login">Gracz</span>
-          <span id="nav-user-role" class="user-role-pill">user</span>
+          <span>Ekwipunek</span>
         </button>
         <button id="btn-nav-logout" class="btn btn-ghost btn-sm">Wyloguj</button>
       </div>
@@ -63,20 +63,31 @@
   <main class="main-content">
 
     <section id="arena-fish" class="mode-arena-section active-mode-arena">
-      <div class="arena-title-bar">
-        <h3> Łowisko</h3>
-      </div>
-
       <div class="fishing-arena-layout">
-        <div class="scene-wrapper">
-          <fishing-scene id="main-fishing-scene" api-base="api/" token-key="mocnydrop_access_token"></fishing-scene>
-        </div>
+        <aside class="drop-rail" aria-label="Ostatnie zdobycze" hidden>
+          <button id="rail-link" type="button" class="rail-link">Twoje dropy</button>
+          <div id="drop-track" class="drop-track"></div>
+        </aside>
+        <fishing-scene id="main-fishing-scene"></fishing-scene>
 
         <div>
-          <h4 class="arena-subtitle">Twoje wędki</h4>
+          <h3 class="arena-subtitle">Wybierz wędkę</h3>
           <div id="rods-container" class="rods-grid">
             <p class="hint">Wczytywanie…</p>
           </div>
+        </div>
+        <div id="drop-catalog">
+          <div class="catalog-heading">
+            <h3 class="arena-subtitle" id="pool-title">Możliwe dropy</h3>
+            <select id="pool-source" aria-label="Pula przedmiotów">
+              <option value="rod">Wybrana wędka</option>
+              <option value="all">Cały katalog</option>
+            </select>
+            <select id="pool-rarity" aria-label="Filtr rzadkości">
+              <option value="">Wszystkie rzadkości</option>
+            </select>
+          </div>
+          <div id="pool-grid" class="pool-grid"></div>
         </div>
       </div>
     </section>
@@ -87,7 +98,7 @@
       </div>
 
       <div id="free-case-box" class="free-case-box">
-        <div class="free-case-icon">🎁</div>
+        <svg class="free-case-icon" viewBox="0 0 240 160" aria-hidden="true"><use href="assets/icons/cases.svg#daily"/></svg>
         <div class="free-case-text">
           <h4>Darmowa skrzynka</h4>
           <p id="free-case-desc">Raz na 24 godziny.</p>
@@ -105,6 +116,9 @@
         <h3> Historia</h3>
       </div>
 
+      <div id="history-dashboard" class="history-dashboard" aria-label="Podsumowanie historii"></div>
+
+      <h4 class="arena-subtitle">Ostatnie losowania</h4>
       <div class="data-table-container">
         <table class="data-table">
           <thead>
@@ -409,7 +423,7 @@
       </form>
 
       <div class="auth-demo-row">
-        <button id="btn-modal-demo" class="btn btn-gold btn-sm btn-block" type="button">⚡ Szybkie konto demo</button>
+        <button id="btn-modal-demo" class="btn btn-gold btn-sm btn-block" type="button">Szybkie konto demo</button>
       </div>
     </div>
   </div>
@@ -432,19 +446,23 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-label="Nowa zdobycz">
       <button class="modal-close-btn modal-close-trigger" type="button" aria-label="Zamknij">&times;</button>
       <div class="win-modal-content">
+        <div class="fs-reel" aria-hidden="true"><div class="fs-strip" id="case-strip"></div></div>
         <h3 class="win-kicker"> Nowa zdobycz!</h3>
         <img id="win-modal-img" class="win-icon-large" src="assets/icons/anchovy.png" alt="">
         <div id="win-modal-name" class="win-fish-name"></div>
         <div id="win-modal-rarity" class="win-rarity-pill"></div>
 
         <div class="win-meta-box">
-          <div>Wartość: <strong id="win-modal-val" class="win-value">0,00 🪙</strong></div>
-          <div>Koszt: <strong id="win-modal-cost">0,00 🪙</strong></div>
+          <div>Wartość <strong id="win-modal-val" class="win-value"></strong></div>
+          <div>Koszt <strong id="win-modal-cost"></strong></div>
         </div>
 
         <p id="win-modal-msg" class="win-message"></p>
 
-        <button class="btn btn-primary btn-block modal-close-trigger" type="button">OK</button>
+        <div class="win-actions">
+          <button id="win-keep" class="btn btn-primary modal-close-trigger" type="button">Zachowaj</button>
+          <button id="win-inventory" class="btn btn-secondary" type="button">Sprzedaj w ekwipunku</button>
+        </div>
       </div>
     </div>
   </div>

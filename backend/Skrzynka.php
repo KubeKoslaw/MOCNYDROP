@@ -152,25 +152,11 @@ final class Skrzynka implements ILosujacy
         $items = [];
 
         foreach ($stmt->fetchAll() as $row) {
-            $ikona = (string) $row['ikona'];
-
-            $items[] = [
-                'przedmiot_id' => (int) $row['przedmiot_id'],
-                'nazwa' => (string) $row['nazwa'],
-                'rzadkosc_kod' => (string) $row['rzadkosc_kod'],
-                'rzadkosc_nazwa' => (string) $row['rzadkosc_nazwa'],
-                'rzadkosc_kolejnosc' => (int) $row['rzadkosc_kolejnosc'],
-                'mnoznik' => (float) $row['mnoznik'],
-                'waga_domyslna' => (float) $row['waga_domyslna'],
-                'kolor' => (string) $row['kolor'],
-                'wartosc' => (float) $row['wartosc'],
-                'ikona' => $ikona,
-                'ikona_url' => Config::iconUrl($ikona),
-                'ikona_istnieje' => Config::iconExists($ikona),
-                'opis' => (string) $row['opis'],
-                'waga_niestandardowa' => $row['waga_niestandardowa'] === null ? null : (float) $row['waga_niestandardowa'],
-                'waga' => (float) $row['waga'],
-            ];
+            $item = Przedmiot::wierszPuli($row);
+            $item['waga_niestandardowa'] = $row['waga_niestandardowa'] === null
+                ? null
+                : (float) $row['waga_niestandardowa'];
+            $items[] = $item;
         }
 
         $chances = WeightedRoller::chances($items);
@@ -301,12 +287,9 @@ final class Skrzynka implements ILosujacy
             $szczegoly['saldo_po'] = (float) $szczegoly['sprzedaz']['nowe_saldo'];
         }
 
-        $dlugosc = Settings::getInt(Settings::KEY_REEL_LENGTH, 60, $db);
-        $indeksWygranej = Settings::getInt(Settings::KEY_REEL_WINNER_INDEX, 54, $db);
-
-        if ($indeksWygranej >= $dlugosc) {
-            $indeksWygranej = max(0, $dlugosc - 1);
-        }
+        $reelConfig = Reel::settings($db);
+        $dlugosc = $reelConfig['dlugosc'];
+        $indeksWygranej = $reelConfig['indeks_wygranej'];
 
         $szczegoly['reel'] = Reel::build($this->pula($db), $winner, $dlugosc, $indeksWygranej, $random);
         $szczegoly['reel_dlugosc'] = $dlugosc;
