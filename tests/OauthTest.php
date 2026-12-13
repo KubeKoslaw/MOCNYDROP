@@ -384,6 +384,16 @@ final class OauthTest extends TestCase
         );
     }
 
+    public function testLoginOdrzucaRedirectUriZTabulatorem(): void
+    {
+        $wynik = $this->uruchomApiZFormularzem('login.php', ['redirect_uri' => "/\t/evil.example"]);
+
+        $this->assertTrue(
+            str_contains($wynik, 'invalid_redirect_uri'),
+            'Przeglądarka usuwa znaki sterujące z URL i może zamienić /\\t/evil.example na //evil.example'
+        );
+    }
+
     private function uruchomApiZFormularzem(string $endpoint, array $post = []): string
     {
         $sciezka = tempnam(sys_get_temp_dir(), 'mocnydrop-oauth-');
