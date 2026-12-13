@@ -251,6 +251,91 @@ final class EkwipunekTest extends TestCase
         $this->assertFloat(125.0, Portfel::dlaUzytkownika($wlasciciel['id'], $this->db)->saldo);
     }
 
+    public function testSprzedajWpisyFiltrujeNapisyDuplikatyIOdrzucaPonad200(): void
+    {
+        $gracz = $this->graczZPrzedmiotem(100.0, 25.0, 0.0);
+        $ekwipunek = new Ekwipunek($gracz['id'], $this->db);
+        $id = (int) $ekwipunek->lista()[0]['ekwipunek_id'];
+
+        $wynik = $ekwipunek->sprzedajWpisy([(string) $id, $id, -5, 0, 'abc']);
+
+        $this->assertSame(1, $wynik['liczba_sprzedanych']);
+        $this->assertSame([$id], $wynik['sprzedane_ids']);
+        $this->assertFloat(25.0, (float) $wynik['otrzymane_monety']);
+        $this->assertFloat(125.0, (float) $wynik['nowe_saldo']);
+
+        $this->assertThrows(
+            ApiException::class,
+            fn (): array => $ekwipunek->sprzedajWpisy(range(1, 201)),
+            'Partia powyżej 200 pozycji musi zostać odrzucona',
+            'too_many_items'
+        );
+    }
+
+    public function testApiInventoryPostOdrzucaNieznanaAkcjeIBrakTablicyId(): void
+    {
+        $nieznana = $this->uruchomApiInventoryPost('{"akcja":"usun","ekwipunek_ids":[1]}');
+        $this->assertFalse((bool) $nieznana['success']);
+        $this->assertSame('invalid_action', $nieznana['kod']);
+
+        $zlaTablica = $this->uruchomApiInventoryPost('{"akcja":"sprzedaj","ekwipunek_ids":"1"}');
+        $this->assertFalse((bool) $zlaTablica['success']);
+        $this->assertSame('invalid_ids', $zlaTablica['kod']);
+    }
+
+    private function uruchomApiInventoryPost(string $body): array
+    {
+        $bootstrap = var_export(dirname(__DIR__) . '/backend/bootstrap.php', true);
+        $endpoint = var_export(dirname(__DIR__) . '/api/inventory.php', true);
+        $skrypt = "<?php\n"
+            . 'require ' . $bootstrap . ";\n"
+            . '$db = \\MocnyDrop\\Database::openMemory();' . "\n"
+            . '\\MocnyDrop\\Database::setConnection($db);' . "\n"
+            . '$u = \\MocnyDrop\\Uzytkownik::utworz("inv_tester", "inv@example.com", "Haslo1234", $db);' . "\n"
+            . '$u->zarejestruj();' . "\n"
+            . '$token = \\MocnyDrop\\Token::wystaw($u, $db);' . "\n"
+            . '$_SERVER["REQUEST_METHOD"] = "POST";' . "\n"
+            . '$_SERVER["CONTENT_TYPE"] = "application/json";' . "\n"
+            . '$_SERVER["HTTP_AUTHORIZATION"] = "Bearer " . $token->token;' . "\n"
+            . 'require ' . $endpoint . ";\n";
+
+        $sciezka = tempnam(sys_get_temp_dir(), 'mocnydrop-inv-');
+        $this->assertNotFalse($sciezka, 'Nie udało się utworzyć skryptu testowego');
+        file_put_contents($sciezka, $skrypt);
+
+        try {
+            $deskryptory = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+            $srodowisko = getenv();
+            $srodowisko['REDIRECT_STATUS'] = '1';
+            $srodowisko['REQUEST_METHOD'] = 'POST';
+            $srodowisko['CONTENT_TYPE'] = 'application/json';
+            $srodowisko['CONTENT_LENGTH'] = (string) strlen($body);
+            $srodowisko['SCRIPT_FILENAME'] = $sciezka;
+            $srodowisko['SCRIPT_NAME'] = '/' . basename($sciezka);
+
+            $proces = proc_open([PHP_BINDIR . '/php-cgi', '-q', $sciezka], $deskryptory, $potoki, null, $srodowisko);
+            $this->assertIsResource($proces, 'Nie udało się uruchomić procesu PHP CGI');
+
+            fwrite($potoki[0], $body);
+            fclose($potoki[0]);
+            $stdout = (string) stream_get_contents($potoki[1]);
+            $stderr = (string) stream_get_contents($potoki[2]);
+            fclose($potoki[1]);
+            fclose($potoki[2]);
+            $exitCode = proc_close($proces);
+        } finally {
+            @unlink($sciezka);
+        }
+
+        $this->assertSame(0, $exitCode, $stderr . $stdout);
+        $czesci = preg_split("~\r?\n\r?\n~", $stdout, 2);
+        $this->assertIsArray($czesci);
+        $wynik = json_decode($czesci[1] ?? $czesci[0], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertIsArray($wynik);
+
+        return $wynik;
+    }
+
     private function graczZPrzedmiotem(float $saldo, float $wartoscPrzedmiotu, float $kosztUzycia): array
     {
         $gracz = Fixtures::user($this->db, 'wedkarz', $saldo);

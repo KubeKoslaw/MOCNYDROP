@@ -210,34 +210,26 @@ final class Ekwipunek
         $db->beginTransaction();
 
         try {
-            $sel = $db->prepare(
-                "SELECT id, wartosc FROM ekwipunek
+            // SQLite: atomowe UPDATE ... RETURNING blokuje wiersze od razu i zwraca aktualną wartość (na MariaDB: SELECT ... FOR UPDATE).
+            $upd = $db->prepare(
+                "UPDATE ekwipunek
+                 SET sprzedany = 1, sprzedano_kiedy = CURRENT_TIMESTAMP
                  WHERE user_id = ? AND sprzedany = 0 AND id IN ({$placeholders})
-                 ORDER BY id ASC"
+                 RETURNING id, wartosc"
             );
-            $sel->execute([$this->uzytkownikId, ...$unikalneIds]);
-            $wiersze = $sel->fetchAll();
+            $upd->execute([$this->uzytkownikId, ...$unikalneIds]);
+            $wiersze = $upd->fetchAll();
 
             if ($wiersze === []) {
                 throw ApiException::notFound('Nie znaleziono wskazanych przedmiotów w ekwipunku.', 'item_not_found');
             }
 
             $znalezioneIds = array_map(static fn (array $r): int => (int) $r['id'], $wiersze);
+            sort($znalezioneIds);
             $lacznaKwota = round(
                 array_sum(array_map(static fn (array $r): float => (float) $r['wartosc'], $wiersze)),
                 2
             );
-
-            $updPlaceholders = implode(', ', array_fill(0, count($znalezioneIds), '?'));
-            $upd = $db->prepare(
-                "UPDATE ekwipunek SET sprzedany = 1, sprzedano_kiedy = CURRENT_TIMESTAMP
-                 WHERE user_id = ? AND sprzedany = 0 AND id IN ({$updPlaceholders})"
-            );
-            $upd->execute([$this->uzytkownikId, ...$znalezioneIds]);
-
-            if ($upd->rowCount() !== count($znalezioneIds)) {
-                throw ApiException::conflict('Część przedmiotów została już sprzedana lub użyta — spróbuj ponownie.', 'already_sold');
-            }
 
             $portfel = Portfel::dlaUzytkownika($this->uzytkownikId, $db);
             $portfel->dodajSrodki($lacznaKwota);
