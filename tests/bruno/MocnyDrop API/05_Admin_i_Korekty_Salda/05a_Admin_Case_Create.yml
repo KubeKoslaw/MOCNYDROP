@@ -16,7 +16,7 @@ http:
     data: |-
       {
         "akcja": "utworz",
-        "nazwa": "Skrzynka panelu Bruno",
+        "nazwa": "{{adminCaseName}}",
         "cena": 25.5,
         "ikona": "case.png",
         "opis": "Test edytora panelu",
@@ -30,6 +30,11 @@ http:
 
 runtime:
   scripts:
+    - type: before-request
+      code: |
+        const suffix = Date.now().toString().slice(-6);
+        bru.setVar("adminCaseName", "Skrzynka panelu Bruno " + suffix);
+        bru.setVar("adminCaseEditedName", "Skrzynka panelu Bruno edytowana " + suffix);
     - type: after-response
       code: |
         if (res.getBody()?.skrzynka?.id) {

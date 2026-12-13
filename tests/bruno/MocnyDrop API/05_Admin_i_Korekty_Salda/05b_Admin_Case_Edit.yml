@@ -17,7 +17,7 @@ http:
       {
         "akcja": "edycja",
         "skrzynka_id": {{adminCaseId}},
-        "nazwa": "Skrzynka panelu Bruno edytowana",
+        "nazwa": "{{adminCaseEditedName}}",
         "cena": 33.33,
         "ikona": "case.png",
         "opis": "Zaktualizowany opis",
