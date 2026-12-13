@@ -1051,13 +1051,11 @@ class MocnyDropApp {
         : item;
     });
 
-    const artwork = ['water', 'reef', 'void'];
+    const fallbackArt = ['chest_water.png', 'chest_reef.png', 'chest_void.png'];
     container.innerHTML = this.activeCases.map((caseItem, i) => `
       <div class="case-card">
         <div>
-          ${caseItem.ikona ? `<img class="case-art" alt="" src="${iconOf(caseItem)}">`
-            : `<svg class="case-art" viewBox="0 0 240 160" aria-hidden="true">
-              <use href="assets/icons/cases.svg#${artwork[i] || 'daily'}"/></svg>`}
+          <img class="case-art" alt="" width="144" height="128" fetchpriority="low" src="${caseItem.ikona ? iconOf(caseItem) : `assets/icons/${fallbackArt[i] || 'chest_daily.png'}`}">
           <h4>${esc(caseItem.nazwa)}</h4>
           <div class="case-cost">${formatMoney(caseItem.cena)} mon.</div>
           <p class="rod-desc">${esc(caseItem.opis || '')}</p>

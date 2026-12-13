@@ -474,7 +474,7 @@
     border-radius: 18px;
     box-shadow: var(--hairline-top), 0 16px 36px -24px color-mix(in oklab, var(--gold) 35%, transparent);
   }
-  .free-case-icon { width: 84px; height: 56px; }
+  .free-case-icon { width: 72px; height: 64px; object-fit: contain; image-rendering: pixelated; }
   .free-case-text { flex: 1; }
   .free-case-text h4 { font-size: 1.06rem; }
   .free-case-text p { color: var(--text-secondary); font-size: 0.875rem; }
@@ -496,7 +496,7 @@
     background: var(--surface-2);
     text-align: center;
   }
-  .case-art { width: 100%; height: 180px; object-fit: contain; }
+  .case-art { display: block; width: 144px; height: 128px; margin: 12px auto 16px; object-fit: contain; image-rendering: pixelated; }
   .case-card h4 { font-size: 1.13rem; }
   .case-card .rod-pool { justify-content: center; }
   .case-cost { color: var(--gold); font-weight: 800; margin: 5px 0 10px; }
