@@ -10,7 +10,7 @@ export function safeIcon(item) {
 }
 
 export function moveStrip(element, haul) {
-  const remaining = (1 - Math.min(1, haul / 0.78)) ** 3;
+  const remaining = (1 - Math.max(0, Math.min(1, haul / 0.78))) ** 3;
   const offset = -REEL_MARGIN - 0.5 - REEL_TRAVEL * (1 - remaining);
   element.style.setProperty('--offset', offset);
   return Math.floor(-offset);

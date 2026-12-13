@@ -78,6 +78,8 @@ check('ikona paska pochodzi z katalogu gry', safeIcon({ ikona: 'assets/icons/rod
   && safeIcon({ ikona: 'https://example.com/image.png' }) === '');
 let position;
 const track = { style: { setProperty: (name, value) => { if (name === '--offset') position = value; } } };
+moveStrip(track, -0.2);
+check('pasek przy ujemnym postępie zostaje na starcie', position === -6.5);
 moveStrip(track, 1);
 check('pasek zatrzymuje się na środku zwycięskiej komórki', position === -20.5);
 

@@ -128,7 +128,9 @@ export class FishingScene extends HTMLElement {
   #width = 0;
   #spot = fishingSpot();
   #weatherTimer;
-  #visibility = new IntersectionObserver(([entry]) => {
+  #visibility = new IntersectionObserver((entries) => {
+    const entry = entries.at(-1);
+    if (!entry) return;
     clearInterval(this.#weatherTimer);
     if (entry.isIntersecting) {
       this.#weatherTimer = setInterval(() => {
@@ -199,8 +201,9 @@ export class FishingScene extends HTMLElement {
     this.refs.castBtn.addEventListener('click', () => this.#onCastClick());
     this.refs.closeBtn.addEventListener('click', () => this.#closeReveal());
     this.refs.sellBtn.addEventListener('click', () => {
-      this.#closeReveal();
-      this.dispatchEvent(new CustomEvent('inventoryrequest', { detail: this.#run?.entryId }));
+      const entryId = this.#run?.entryId;
+      this.#closeReveal(false);
+      this.dispatchEvent(new CustomEvent('inventoryrequest', { detail: entryId }));
     });
     this.refs.revealBackdrop.addEventListener('click', () => this.#closeReveal());
     this.refs.againBtn.addEventListener('click', () => this.#again());
@@ -314,10 +317,10 @@ export class FishingScene extends HTMLElement {
       this.#setPhase(PHASES.REVEAL);
       this.refs.closeBtn.focus({ preventScroll: true });
       this.dispatchEvent(new CustomEvent('catch', { detail: { payload, fish }, bubbles: true }));
-      await closed;
+      const focusCast = await closed;
       if (this.#run !== run) return null;
       this.#resetToIdle();
-      this.refs.castBtn.focus({ preventScroll: true });
+      if (focusCast !== false) this.refs.castBtn.focus({ preventScroll: true });
       return payload;
     } catch (error) {
       if (this.#run !== run) return null;
@@ -354,8 +357,8 @@ export class FishingScene extends HTMLElement {
     else run.frame = requestAnimationFrame(time => this.#animate(run, time));
   }
 
-  #closeReveal() {
-    if (this.#run?.close) this.#run.close();
+  #closeReveal(focusCast = true) {
+    if (this.#run?.close) this.#run.close(focusCast);
     else if (this.#phase === PHASES.ERROR) this.#resetToIdle();
   }
 

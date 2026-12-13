@@ -407,10 +407,7 @@ class MocnyDropApp {
     storageRemove(EXPIRES_KEY);
   }
 
-  /** Sesja wygasła na dobre (refresh odrzucony) — czyścimy stan i UI. */
-  handleSessionExpired() {
-    if (!this.user && !getAccessToken() && !getRefreshToken()) return;
-
+  clearSessionState() {
     this.clearTokens();
     this.user = null;
     this.saldo = 0;
@@ -424,9 +421,15 @@ class MocnyDropApp {
 
     this.renderSessionState();
     this.renderRods();
-    this.renderHistoryDashboard(null);
     this.renderHistoryTable([]);
     this.closeModal('profile-modal');
+  }
+
+  /** Sesja wygasła na dobre (refresh odrzucony) — czyścimy stan i UI. */
+  handleSessionExpired() {
+    if (!this.user && !getAccessToken() && !getRefreshToken()) return;
+
+    this.clearSessionState();
     showToast('Sesja wygasła — zaloguj się ponownie.', 'error');
   }
 
@@ -546,22 +549,7 @@ class MocnyDropApp {
       try { await this.api.fetch('logout.php', { method: 'POST' }); } catch { /* i tak czyścimy lokalnie */ }
     }
 
-    this.clearTokens();
-    this.user = null;
-    this.saldo = 0;
-    this.inventory = [];
-    this.profileSummary = {};
-    this.selectedInventoryIds.clear();
-    this.historySummary = null;
-    this.freeCaseReadyAt = null;
-    clearInterval(this.freeCaseTimer);
-    this.freeCaseTimer = null;
-
-    this.renderSessionState();
-    this.renderRods();
-    this.renderHistoryDashboard(null);
-    this.renderHistoryTable([]);
-    this.closeModal('profile-modal');
+    this.clearSessionState();
 
     if (userInitiated) {
       showToast('Wylogowano.', 'info');
@@ -608,8 +596,13 @@ class MocnyDropApp {
     const content = document.getElementById('profile-content');
     if (content) content.innerHTML = '<p class="hint">Wczytywanie profilu…</p>';
     this.openModal('profile-modal');
+    document.querySelector('#profile-modal .modal-close-btn')?.focus({ preventScroll: true });
     await this.renderProfile();
-    if (entryId) content?.querySelector('.inv-select-cb:checked')?.scrollIntoView({ block: 'nearest' });
+    if (entryId) {
+      const checked = content?.querySelector('.inv-select-cb:checked');
+      checked?.scrollIntoView({ block: 'nearest' });
+      checked?.focus({ preventScroll: true });
+    }
   }
 
   async renderProfile() {
@@ -802,28 +795,44 @@ class MocnyDropApp {
     this.inventoryBusy = true;
     this.syncInventoryToolbar();
 
+    const BATCH_LIMIT = 200;
+    let soldCount = 0;
+    let earnedCoins = 0;
+    let lastData = null;
+
     try {
-      const data = await this.api.fetch('inventory.php', {
-        method: 'POST',
-        body: { akcja: 'sprzedaj', ekwipunek_ids: ids },
-      });
-
-      this.setSaldo(data.nowe_saldo);
-      SoundFx.coin();
-      this.inventory = data.ekwipunek || [];
-      this.profileSummary = data.podsumowanie || {};
-      this.selectedInventoryIds.clear();
-
-      const content = document.getElementById('profile-content');
-      if (content) {
-        content.innerHTML = this.profileTemplate(this.user, this.profileSummary, this.inventory);
-        this.bindInventorySelection();
+      for (let i = 0; i < ids.length; i += BATCH_LIMIT) {
+        const batch = ids.slice(i, i + BATCH_LIMIT);
+        const data = await this.api.fetch('inventory.php', {
+          method: 'POST',
+          body: { akcja: 'sprzedaj', ekwipunek_ids: batch },
+        });
+        lastData = data;
+        soldCount += Number(data.liczba_sprzedanych || 0);
+        earnedCoins += Number(data.otrzymane_monety || 0);
+        this.setSaldo(data.nowe_saldo);
+        this.inventory = data.ekwipunek || [];
+        this.profileSummary = data.podsumowanie || {};
+        batch.forEach(id => this.selectedInventoryIds.delete(id));
       }
-      this.renderRods();
-      showToast(data.message || 'Sprzedano zaznaczone przedmioty.', 'gold');
+
+      SoundFx.coin();
+      this.selectedInventoryIds.clear();
+      const msg = ids.length <= BATCH_LIMIT && lastData?.message
+        ? lastData.message
+        : `Sprzedano ${soldCount} szt. za ${formatMoney(earnedCoins)} monet.`;
+      showToast(msg, 'gold');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
+      if (lastData) {
+        const content = document.getElementById('profile-content');
+        if (content) {
+          content.innerHTML = this.profileTemplate(this.user, this.profileSummary, this.inventory);
+          this.bindInventorySelection();
+        }
+        this.renderRods();
+      }
       this.inventoryBusy = false;
       this.syncInventoryToolbar();
     }
